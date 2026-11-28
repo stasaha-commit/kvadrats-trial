@@ -8,6 +8,8 @@
   var collections = document.getElementById('collections');
   var hello = document.getElementById('hello');
   var note = document.getElementById('note');
+  var pausedBox = document.getElementById('paused');
+  var mobile = document.body.classList.contains('mobile');
   var q = new URLSearchParams(location.search);
 
   // Финальный кадр: лето основной, зима вторым вариантом (?final=winter)
@@ -85,6 +87,7 @@
       }
     });
     caps.classList.toggle('lit', anyOn);
+    if (mobile) applyFocus(t);
     var side = CAPTIONS.some(function (c) { return c.on && c.cls.indexOf('side') >= 0; });
     var footOnly = anyOn && CAPTIONS.every(function (c) { return !c.on || c.cls.indexOf('foot') >= 0; });
     caps.classList.toggle('lit-side', side);
@@ -93,11 +96,37 @@
     requestAnimationFrame(tick);
   }
 
+  // Мобильная версия: видео 16:9 кадрируется в портрет, для части сегментов сдвигаем окно кадрирования
+  var FOCUS = { '03a_bockslaff': '22% 50%', '07_garden': '50% 70%', '10_old_name': '50% 30%' };
+  var curFocus = '';
+  function applyFocus(t) {
+    var seg = null;
+    for (var i = 0; i < ORDER.length; i++) { if (t >= TL[ORDER[i]]) seg = ORDER[i]; }
+    var f = (seg && FOCUS[seg]) || '50% 50%';
+    if (f !== curFocus) { curFocus = f; video.style.objectPosition = f; }
+  }
+
+  // Управление: одиночный клик/тап = пауза и продолжение, двойной = сразу к финалу
+  var tapTimer = null, lastTap = 0;
+  function togglePause() {
+    if (ended) return;
+    if (video.paused) { video.play(); pausedBox.classList.remove('on'); }
+    else { video.pause(); pausedBox.classList.add('on'); }
+  }
+  function onTap() {
+    if (ended) return;
+    var now = Date.now();
+    if (now - lastTap < 320) { clearTimeout(tapTimer); lastTap = 0; finish('skip'); return; }
+    lastTap = now;
+    tapTimer = setTimeout(function () { togglePause(); }, 320);
+  }
+
   function finish(reason) {
     if (ended) return;
     ended = true;
     try { video.pause(); } catch (e) {}
     caps.style.display = 'none';
+    pausedBox.classList.remove('on');
     stage.classList.add('ended');
     if (reason === 'natural') {
       hello.classList.add('on');
@@ -112,8 +141,11 @@
     note.classList.add('on');
     finish('skip');
   });
-  document.addEventListener('keydown', function (e) { if (!ended && e.key !== 'F5' && !e.metaKey && !e.ctrlKey) finish('skip'); });
-  stage.addEventListener('click', function () { finish('skip'); });
+  document.addEventListener('keydown', function (e) {
+    if (ended || e.metaKey || e.ctrlKey || e.key === 'F5' || e.key === 'F12') return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePause(); } else finish('skip');
+  });
+  stage.addEventListener('click', onTap);
   document.querySelector('#bottom .skip').addEventListener('click', function () { finish('skip'); });
 
   video.src = video.getAttribute('data-src');
