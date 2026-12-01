@@ -1,3 +1,36 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kvadrāts</title>
-<script>location.replace((Math.min(screen.width, screen.height) < 820 && matchMedia('(pointer: coarse)').matches) ? 'm/' : 'veo/');</script>
-</head><body style="background:#2D2926;color:#FBFBFB;font-family:sans-serif;padding:24px"><a href="veo/" style="color:#FBFBFB">Kvadrāts (десктоп)</a> · <a href="m/" style="color:#FBFBFB">мобильная версия</a></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kvadrāts · Lofts in a 1924 factory on the Daugava, Rīga</title>
+<meta name="description" content="Kvadrāts: 328 lofts in and around the 1924 Quadrat factory on the Daugava, Latgales iela 322, Rīga. Trial version of the website.">
+<meta name="theme-color" content="#2D2926">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>
+// язык из адреса или памяти: словарь грузится параллельно со скриптами
+(function(){var m=location.hash.match(/^#\/(en|lv|ru)\b/),l=m?m[1]:null;if(!l){try{l=JSON.parse(localStorage.getItem('kv.lang'))}catch(e){}}if(['en','lv','ru'].indexOf(l)<0)l='en';
+document.documentElement.lang=l;var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='data/i18n/'+l+'.json';document.head.appendChild(k);
+if(innerWidth>767&&(!location.hash||/^#\/(en|lv|ru)\/?$/.test(location.hash))){var v=document.createElement('link');v.rel='preload';v.as='image';v.href='assets/img/final_summer-1920.webp';document.head.appendChild(v)}})();
+</script>
+<link rel="preload" href="assets/fonts/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Playfair-Light-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/images.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="modulepreload" href="assets/js/core.js">
+<link rel="modulepreload" href="assets/js/shell.js">
+<link rel="modulepreload" href="assets/js/pages/home.js">
+</head>
+<body class="page-home booting">
+<a href="#" id="skip" class="skip">Skip to content</a>
+<header class="hdr on-video" id="hdr"></header>
+<div class="menu" id="menu" aria-hidden="true" inert></div>
+<main id="app"><div class="boot" aria-hidden="true"></div></main>
+<footer class="ftr" id="ftr"></footer>
+<div class="mbar" id="mbar"></div>
+<div class="modal" id="modal"></div>
+<noscript><div style="padding:120px 24px;font:16px/1.5 Arial,sans-serif">Kvadrāts · Latgales iela 322, Rīga · +371 20 000 322 · hello@kvadrats.example. This trial website needs JavaScript.</div></noscript>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
