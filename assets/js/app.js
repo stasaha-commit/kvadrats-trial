@@ -34,7 +34,7 @@ export function parse(hash) {
     else if (/^[ZIHF]$/i.test(b) && /^\d$/.test(c) && !d) { page = 'floor'; params = { u: b.toUpperCase(), f: +c }; }
     else if (/^[ZIHF]$/i.test(b) && /^\d$/.test(c) && /^\d+$/.test(d)) { page = 'apartment'; params = { u: b.toUpperCase(), f: +c, n: +d }; }
   } else if (a === 'buildings' && !b) page = 'buildings';
-  else if (a === 'collections') { page = 'catalog'; params.c = b || ''; params.collections = true; }
+  else if (a === 'collections') { page = 'catalog'; params.c = b === 'smart' ? 'compact' : (b || ''); params.collections = true; }   // smart: алиас Loft Smart
   else if (['about', 'location', 'invest', 'contacts', 'documents'].includes(a) && !b) page = a;
   return { lang, page, params, q, path: pathPart };
 }
@@ -61,6 +61,7 @@ async function route() {
   const langChanged = r.lang !== S.lang || !S.dict.c;
   if (langChanged) await loadLang(r.lang);
   if (my !== seq) return;
+  S.loft = r.page === 'apartment' ? r.params.n : null;   // номер лофта для «Оставить заявку» и WhatsApp в нижней панели
   renderShell();   // переключатель языка ведёт на ту же страницу: ссылки пересобираются на каждом переходе
   closeMenu();
   closeModal();

@@ -1,7 +1,7 @@
 // Каталог (ТЗ гл. 9, макет catalog.html): коллекции-фильтры, фильтры (корпус, этаж, комнаты, площадь, цена, уровни, признаки),
 // карточки с 3D-миниатюрами или таблица с липким заголовком, сортировка, «только свободные», пустая выдача,
 // избранное и сравнение (localStorage). Состояние фильтров в адресе: ссылка открывает ту же подборку.
-import { t, tp, href, esc, fmt, money, mortgage, area, dec, m2, no, apts, summary, $, $$, NB, stCls, stLabel, tags, aptPath, S, roomsTxt, levelsTxt, fav, cmp, modal, toast, store } from '../core.js';
+import { collVars, t, tp, href, esc, fmt, money, mortgage, area, aptArea, aptAreaShort, dec, m2, no, apts, summary, $, $$, NB, stCls, stLabel, tags, aptPath, S, roomsTxt, levelsTxt, fav, cmp, modal, toast, store } from '../core.js';
 
 export const cls = 'page-cat';
 const COLLS = ['river', 'garden', 'compact', 'top'];
@@ -37,11 +37,11 @@ export async function render(app, r) {
   app.innerHTML = `
   <div class="container wide">
     <div class="cat-head">
-      <div><div class="kick" id="catKick">${t('cat.kick')}</div><h1 class="h1" id="catH1"></h1><p class="coll-lead muted" id="collLead" hidden></p></div>
+      <div><div class="kick mk" id="catKick">${t('cat.kick')}</div><h1 class="h1" id="catH1"></h1><p class="coll-lead muted" id="collLead" hidden></p></div>
       <a class="btn ghost" href="${href('buildings')}">${t('c.choose_plan')}</a>
     </div>
     <div class="coll" id="collections" role="group" aria-label="${esc(t('nav.collections'))}">
-      ${COLLS.map(c => `<button data-c="${c}" aria-pressed="false"><span class="h3">${t('coll.' + c + '.name')}</span><small>${t('coll.' + c + '.short')} · ${t('c.from')} ${money(C[c].price_from)} · ${tp('c.avail_n', C[c].avail)}</small></button>`).join('')}
+      ${COLLS.map(c => `<button data-c="${c}" aria-pressed="false"><span class="h3">${t('coll.' + c + '.name')}</span><small>${t('coll.' + c + '.short', collVars(C[c]))} · ${t('c.from')} ${money(C[c].price_from)} · ${tp('c.avail_n', C[c].avail)}</small></button>`).join('')}
     </div>
     <div class="cat-grid">
       <aside class="filters" id="filters" aria-label="${esc(t('cat.filters'))}">
@@ -111,7 +111,7 @@ export async function render(app, r) {
   const lvl2 = x => x.l === 2 ? `<span class="lvl2">${t('c.plus_l2')}</span>` : '';
   function card(x) {
     const res = x.s !== 'A', isFav = fav.has(x.n);
-    return `<article class="ap-card${res ? ' res' : ''}"><div class="mini mini3d">${x.d3 ? `<img src="${x.d3.card}" alt="" loading="lazy" width="1200" height="900">` : `<span class="ph">${x.n}</span>`}${lvl2(x)}</div><button class="fav" data-fav="${x.n}" aria-pressed="${isFav}" aria-label="${esc(t('apt.fav') + ': ' + no(x.n))}">${isFav ? '♥' : '♡'}</button><div class="top"><span class="status ${stCls(x.s)}">${stLabel(x.s)}</span><span class="small muted">${x.u} · ${t('c.floor_l')} ${x.f}</span></div><h3 class="no"><a class="stretch" href="${href(aptPath(x))}">${no(x.n)}</a></h3><div class="meta">${area(x.a)} · ${roomsTxt(x.r)} · ${levelsTxt(x.l)}</div><div class="tags">${tags(x)}</div><div class="pr"><b>${money(x.p)}</b><span>${x.p ? fmt(x.pm) + NB + '€/' + m2() + ' · ≈ ' + fmt(mortgage(x.p)) + NB + t('c.per_month_s') : (res ? t('cat.notify') : '')}</span></div></article>`;
+    return `<article class="ap-card sq${x.n % 2 ? ' sq--off' : ' sq--off sq--tl'}${res ? ' res' : ''}"><div class="mini mini3d">${x.d3 ? `<img src="${x.d3.card}" alt="" loading="lazy" width="1200" height="900">` : `<span class="ph">${x.n}</span>`}${lvl2(x)}</div><button class="fav" data-fav="${x.n}" aria-pressed="${isFav}" aria-label="${esc(t('apt.fav') + ': ' + no(x.n))}">${isFav ? '♥' : '♡'}</button><div class="top"><span class="status ${stCls(x.s)}">${stLabel(x.s)}</span><span class="small muted">${x.u} · ${t('c.floor_n', { f: x.f })}</span></div><h3 class="no"><a class="stretch" href="${href(aptPath(x))}">${no(x.n)}</a></h3><div class="meta">${aptArea(x)} · ${roomsTxt(x.r)} · ${levelsTxt(x.l)}</div><div class="tags">${tags(x)}</div><div class="pr"><b>${money(x.p)}</b><span>${x.p ? fmt(x.pm) + NB + '€/' + m2() + ' · ≈ ' + fmt(mortgage(x.p)) + NB + t('c.per_month_s') : (res ? t('cat.notify') : '')}</span></div></article>`;
   }
   function render2() {
     const L = filtered();
@@ -121,7 +121,7 @@ export async function render(app, r) {
     if (F.ids) sh.innerHTML = `<span>${t('cat.shared_p', { n: F.ids.length })}</span><button class="btn ghost sm" id="saveFav">${t('cat.save_favs')}</button><a class="btn ghost sm" href="${href('apartments')}">${t('cat.all_apts')}</a>`;
     $('#shareFav', app).hidden = !(F.fav && fav.list().length);
     $('#catKick', app).textContent = F.c ? t('c.collection') : t('cat.kick');
-    const cl = $('#collLead', app); cl.hidden = !F.c; if (F.c) cl.textContent = t('coll.' + F.c + '.lead');
+    const cl = $('#collLead', app); cl.hidden = !F.c; if (F.c) cl.innerHTML = t('coll.' + F.c + '.lead', collVars(C[F.c]));
     document.title = (F.c ? t('coll.' + F.c + '.name') : t('cat.title')) + ' · Kvadrāts';
     $('#found', app).textContent = tp('cat.found_n', L.length);
     $('#fN', app).textContent = tp('cat.found_n', L.length);
@@ -132,7 +132,7 @@ export async function render(app, r) {
     more.textContent = t('cat.more', { n: Math.min(PAGE, L.length - shown), of: L.length });
     $('#tbl tbody', app).innerHTML = L.map(x => {
       const res = x.s !== 'A';
-      return `<tr class="${res ? 'res' : ''}" data-n="${x.n}"><td class="n"><b>${x.n}<small>${x.u} · ${x.f}</small></b></td><td>${x.d3 ? `<div class="mini3d"><img src="${x.d3.card}" alt="" loading="lazy" width="72" height="54"></div>` : ''}</td><td>${x.u}</td><td>${x.f}</td><td>${x.r}</td><td class="r">${dec(x.a)}</td><td class="r">${x.p ? fmt(x.p) : '—'}</td><td class="r">${x.pm ? fmt(x.pm) : '—'}</td><td class="fts">${x.ft.map(f => esc(t('ft.' + f))).join(', ')}</td><td><span class="status ${stCls(x.s)}">${stLabel(x.s)}</span></td><td class="r"><a class="link" href="${href(aptPath(x))}">${t('c.open')}<span class="sr"> ${no(x.n)}</span></a></td></tr>`;
+      return `<tr class="${res ? 'res' : ''}" data-n="${x.n}"><td class="n"><b>${x.n}<small>${x.u} · ${x.f}</small></b></td><td>${x.d3 ? `<div class="mini3d"><img src="${x.d3.card}" alt="" loading="lazy" width="72" height="54"></div>` : ''}</td><td>${x.u}</td><td>${x.f}</td><td>${x.r}</td><td class="r">${aptAreaShort(x)}</td><td class="r">${x.p ? fmt(x.p) : '—'}</td><td class="r">${x.pm ? fmt(x.pm) : '—'}</td><td class="fts">${x.ft.map(f => esc(t('ft.' + f))).join(', ')}</td><td><span class="status ${stCls(x.s)}">${stLabel(x.s)}</span></td><td class="r"><a class="link" href="${href(aptPath(x))}">${t('c.open')}<span class="sr"> ${no(x.n)}</span></a></td></tr>`;
     }).join('');
     const k = F.s.replace('-', '');
     $$('#tbl th[data-k]', app).forEach(th => { const on = th.dataset.k === k; th.classList.toggle('sorted', on); th.classList.toggle('desc', on && F.s[0] === '-'); if (on) th.setAttribute('aria-sort', F.s[0] === '-' ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort'); });
@@ -140,7 +140,7 @@ export async function render(app, r) {
     const ac = [];
     if (F.c) ac.push(['c', F.c, t('coll.' + F.c + '.name')]);
     F.u.forEach(v => ac.push(['u', v, t('c.building') + ' ' + v]));
-    F.f.forEach(v => ac.push(['f', v, t('c.floor') + ' ' + v]));
+    F.f.forEach(v => ac.push(['f', v, t('c.floor_cap', { f: v })]));
     F.r.forEach(v => ac.push(['r', v, roomsTxt(+v)]));
     F.ft.forEach(v => ac.push(['ft', v, t('ft.' + v)]));
     if (F.l2) ac.push(['l2', 1, t('c.two_levels')]);
@@ -236,8 +236,8 @@ export function compareModal(A, ids) {
   const row = (lbl, f) => `<tr><th scope="row">${lbl}</th>${L.map(x => `<td>${f(x)}</td>`).join('')}</tr>`;
   modal(`<h2 class="h3" style="margin-bottom:16px">${t('cat.cmp_h')}</h2><div class="btns" style="margin:-4px 0 12px"><button class="btn ghost sm" id="cmpShare">${t('cat.share')}</button>${shared ? `<button class="btn ghost sm" id="cmpSave">${t('cat.cmp_save')}</button>` : ''}</div><div class="tscroll"><table class="t cmp-t"><thead><tr><th></th>${L.map(x => `<th scope="col"><a href="${href(aptPath(x))}">${no(x.n)}</a></th>`).join('')}</tr></thead><tbody>
     ${row('3D', x => x.d3 ? `<div class="mini3d" style="width:120px;height:90px"><img src="${x.d3.card}" alt=""></div>` : '')}
-    ${row(t('c.price'), x => money(x.p))}${row(t('c.payment'), x => x.p ? '≈ ' + fmt(mortgage(x.p)) + NB + t('c.per_month') : '—')}${row('€/' + m2(), x => x.pm ? fmt(x.pm) : '—')}${row(t('c.area'), x => area(x.a))}${row(t('c.rooms'), x => x.r)}${row(t('c.levels'), x => x.l)}
-    ${row(t('c.building'), x => x.u + ' · ' + t('c.floor_l') + ' ' + x.f)}${row(t('cat.features'), x => x.ft.map(f => esc(t('ft.' + f))).join(', ') || '—')}${row(t('c.status'), x => `<span class="status ${stCls(x.s)}">${stLabel(x.s)}</span>`)}
+    ${row(t('c.price'), x => money(x.p))}${row(t('c.payment'), x => x.p ? '≈ ' + fmt(mortgage(x.p)) + NB + t('c.per_month') : '—')}${row('€/' + m2(), x => x.pm ? fmt(x.pm) : '—')}${row(t('c.area'), x => aptArea(x))}${row(t('c.rooms'), x => x.r)}${row(t('c.levels'), x => x.l)}
+    ${row(t('c.building'), x => x.u + ' · ' + t('c.floor_n', { f: x.f }))}${row(t('cat.features'), x => x.ft.map(f => esc(t('ft.' + f))).join(', ') || '—')}${row(t('c.status'), x => `<span class="status ${stCls(x.s)}">${stLabel(x.s)}</span>`)}
     ${row('', x => `<button class="link" data-rm="${x.n}">${t('cat.cmp_rm')}</button>`)}
   </tbody></table></div>`, (box, close) => {
     box.classList.add('wide');

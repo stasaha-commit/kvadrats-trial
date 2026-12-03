@@ -1,7 +1,7 @@
-// Страница квартиры (ТЗ гл. 11, макет apartment.html): факты слева, план крупно (уровни рядом), связь справа.
+// Страница лофта (ТЗ гл. 11, макет apartment.html; обновление v4: площадь внутри + лоджия, «Оставить заявку», без сроков): факты слева, план крупно (уровни рядом), связь справа.
 // 3D: статичная картинка _full + кнопка «Повернуть» (three.js грузится по требованию). Вид из окон, положение на этаже,
 // что входит, ипотечный калькулятор (одна функция mortgage), похожие, резерв 24 ч в модальном окне, избранное и сравнение.
-import { t, tp, href, esc, fmt, money, mortgage, area, dec, m2, meters, no, apts, floorsData, summary, svgUrl, $, $$, NB, PHONE, PHONE_HREF, WA, stCls, stLabel, tags, floorPath, aptPath, S, roomsTxt, levelsTxt, img, fav, cmp, toast, modal, bindForm } from '../core.js';
+import { planSrc, t, tp, href, esc, fmt, money, mortgage, area, aptArea, outKind, pm, leadModal, dec, m2, meters, no, apts, floorsData, summary, svgUrl, $, $$, NB, PHONE, PHONE_HREF, WA, stCls, stLabel, tags, floorPath, aptPath, S, roomsTxt, levelsTxt, img, fav, cmp, toast, modal, bindForm } from '../core.js';
 import { TEAM } from './team.js';
 
 export const cls = 'page-apt';
@@ -27,56 +27,64 @@ export async function render(app, r) {
   const U = SM.units[a.u];
   const coll = a.c[0];
   const res = a.s !== 'A';
-  const kicker = (coll ? t('coll.' + coll + '.name') + ' · ' : '') + t('apt.kick', { rooms: roomsTxt(a.r), levels: levelsTxt(a.l) });
+  const fmtKey = a.fmt || null;   // Г1: поле fmt из prepare_data.py
+  const fmtName = fmtKey ? t('fmt.' + fmtKey + '.name') : '';
+  const kicker = [fmtName, coll && t('coll.' + coll + '.name') !== fmtName ? t('coll.' + coll + '.name') : ''].filter(Boolean).join(' · ') + (fmtName || coll ? ' · ' : '') + t('apt.kick', { rooms: roomsTxt(a.r), levels: levelsTxt(a.l) });
+  // образцы форматов (№ 255, № 283): к описанию добавляется текст карточки формата с главной
+  const fmtSample = Object.entries(SM.formats || {}).find(([k, x]) => x.n === a.n);
   const title = t('apt.h1', { no: no(a.n) });
-  document.title = title + ' · ' + area(a.a) + ' · ' + t('c.building') + ' ' + a.u + ' · Kvadrāts';
+  document.title = title + ' · ' + area(a.ai || a.a) + ' · ' + t('c.building') + ' ' + a.u + ' · Kvadrāts';
   const mg = manager(a);
-  const lvlCap = l => t('c.level') + ' ' + l + ' · ' + (l === (a.cl || 1) ? t('apt.lvl_living') : a.k === 'mezzanine' ? t('apt.lvl_mezz') : t('apt.lvl_private'));
+  // Г2: «комнаты для сна», если на плане уровня 2 два и больше помещений ≥ 9 м² (r2) и в лофте 3–4 комнаты;
+  // иначе «место для сна и работы» (одна площадь наверху без перегородок). Нет подписей на уровне 2: по числу комнат
+  const sleepRooms = a.r2 != null ? (a.r2 >= 2 && a.r >= 3) : a.r >= 3;
+  const lvlCap = l => t('c.level_n', { l }) + ' · ' + (l === (a.cl || 1) ? t('apt.lvl_living') : a.k === 'mezzanine' ? t('apt.lvl_mezz') : sleepRooms ? t('apt.lvl_private') : t('apt.lvl_sleep_work'));
   const sim = similarTo(a, A.items);
-  const pmTxt = a.p ? fmt(Math.round(a.p / a.a)) + NB + '€/' + m2() + ' · ' + t('apt.no_extras') + ' · ' + t('apt.price_list') : t('apt.price_list');
+  const pmTxt = a.p ? fmt(pm(a)) + NB + '€/' + m2() + ' · ' + t('apt.no_extras') + ' · ' + t('apt.price_list') : t('apt.price_list');
   const hasL2 = a.l === 2 && a.plan.f2;
-  const simCards = sim.map(x => `<a class="ap-card" href="${href(aptPath(x))}">${x.d3 ? `<div class="mini3d">${x.l === 2 ? `<span class="lvl2">${t('c.plus_l2')}</span>` : ''}<img src="${x.d3.card}" alt="${esc(t('apt.alt3d', { n: x.n }))}" loading="lazy" width="1200" height="900"></div>` : ''}<span class="status ${stCls(x.s)}">${stLabel(x.s)}</span><h3 class="no">${no(x.n)}</h3><div class="meta">${t('c.building')} ${x.u} · ${t('c.floor_l')} ${x.f} · ${area(x.a)} · ${roomsTxt(x.r)} · ${levelsTxt(x.l)}${x.ft.includes('rv') ? ' · ' + t('ft.rv').toLowerCase() : ''}</div><div class="pr">${money(x.p)}</div></a>`).join('');
+  const simCards = sim.map(x => `<a class="ap-card" href="${href(aptPath(x))}">${x.d3 ? `<div class="mini3d">${x.l === 2 ? `<span class="lvl2">${t('c.plus_l2')}</span>` : ''}<img src="${x.d3.card}" alt="${esc(t('apt.alt3d', { n: x.n }))}" loading="lazy" width="1200" height="900"></div>` : ''}<span class="status ${stCls(x.s)}">${stLabel(x.s)}</span><h3 class="no">${no(x.n)}</h3><div class="meta">${t('c.building')} ${x.u} · ${t('c.floor_n', { f: x.f })} · ${aptArea(x)} · ${roomsTxt(x.r)} · ${levelsTxt(x.l)}${x.ft.includes('rv') ? ' · ' + t('ft.rv').toLowerCase() : ''}</div><div class="pr">${money(x.p)}</div></a>`).join('');
   const simSect = `<section class="sect" id="similar">
       <div class="head"><div><div class="kick">${t('apt.sim_k')}</div><h2 class="h2">${t('apt.sim_h')}</h2></div>${coll ? `<a class="link" href="${href('collections/' + coll)}">${t('apt.all_coll', { c: t('coll.' + coll + '.name') })}</a>` : ''}</div>
       <div class="similar">${simCards}</div>
       <div class="bottom-links"><a class="btn ghost" href="${href(floorPath(a.u, a.f))}">${t('apt.all_floor', { u: a.u, f: a.f })}</a><a class="btn ghost" href="${href('apartments?u=' + a.u)}">${t('apt.all_unit', { u: a.u })}</a></div>
     </section>`;
   const facts = [
-    [t('apt.f_area'), area(a.a)], [t('c.rooms'), a.r], [t('c.levels'), a.l], [t('c.ceilings'), meters(3.2)],
+    [t(a.as ? 'apt.f_area_in' : 'apt.f_area'), aptArea(a)], [t('c.rooms'), a.r], [t('c.levels'), a.l], [t('c.ceilings'), meters(3.2)],
     ...['lg', 'pb', 'pg', 'mz'].filter(f => a.ft.includes(f)).map(f => [t('ft.' + f), t('c.yes')]),
     ...(a.ft.includes('rv') || a.ft.includes('fw') ? [[t('apt.f_windows'), a.ft.includes('rv') ? t('apt.f_windows_rv') : t('apt.f_windows_fw')]] : []),
-    [t('pass.finish'), t('apt.f_finish')], [t('pass.start'), t('apt.f_start')], [t('pass.compl'), t('apt.f_compl')],
+    [t('pass.finish'), t('apt.f_finish')],
     ...(a.p ? [[t('c.mortgage_from'), '≈ ' + fmt(mortgage(a.p)) + NB + t('c.per_month')]] : []),
   ];
 
   app.innerHTML = `
   <div class="container wide">
-    <nav class="crumbs" aria-label="${esc(t('c.crumbs'))}"><a href="${href('apartments')}">${t('nav.apartments')}</a><span aria-hidden="true">›</span>${coll ? `<a href="${href('collections/' + coll)}">${t('coll.' + coll + '.name')}</a><span aria-hidden="true">›</span>` : ''}<a href="${href('apartments/' + a.u)}">${t('c.building')} ${a.u}</a><span aria-hidden="true">›</span><a href="${href(floorPath(a.u, a.f))}">${t('c.floor')} ${a.f}</a><span aria-hidden="true">›</span><b>${no(a.n)}</b></nav>
+    <nav class="crumbs" aria-label="${esc(t('c.crumbs'))}"><a href="${href('apartments')}">${t('nav.lofts')}</a><span aria-hidden="true">›</span>${coll ? `<a href="${href('collections/' + coll)}">${t('coll.' + coll + '.name')}</a><span aria-hidden="true">›</span>` : ''}<a href="${href('apartments/' + a.u)}">${t('c.building')} ${a.u}</a><span aria-hidden="true">›</span><a href="${href(floorPath(a.u, a.f))}">${t('c.floor_cap', { f: a.f })}</a><span aria-hidden="true">›</span><b>${no(a.n)}</b></nav>
     <div class="apt-head">
       <div>
         <div class="kick">${esc(kicker)}</div>
         <h1 class="h1">${title}</h1>
         <div class="sub"><span class="status ${stCls(a.s)}">${stLabel(a.s)}</span><span>${t('apt.sub', { u: a.u, f: a.f, of: U.floors, l: levelsTxt(a.l) })}${a.ft.includes('rv') ? ' · ' + t('apt.f_windows_rv') : ''}</span></div>
       </div>
-      <div class="pr"><div class="price num${a.p ? '' : ' onreq'}">${money(a.p)}</div><div class="pm">${pmTxt}</div></div>
+      <div class="pr sq sq--off"><div class="price num${a.p ? '' : ' onreq'}">${money(a.p)}</div><div class="pm">${pmTxt}</div></div>
     </div>
     ${res ? `<div class="res-note"><b>${t('apt.res_h')}</b> ${t('apt.res_p')}</div>` + simSect.replace('class="sect"', 'class="sect sim-top"') : ''}
     <div class="apt-grid">
       <aside class="facts">
         <dl>${facts.map(f => `<div class="row"><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>
+        ${a.as ? `<p class="area-note small muted">${t('apt.area_note' + (a.as === 'plans' ? '' : '_est') + (outKind(a) === 'pb' ? '_pb' : ''))}</p>` : ''}
         <div class="tags">${tags(a)}${a.l === 2 ? `<span class="tag">${t('c.two_levels')}</span>` : ''}</div>
-        <p class="desc">${esc(a.desc[S.lang])}</p>
+        <p class="desc">${fmtName ? `<b class="fmt-tag">${fmtName}</b> · ` : ''}${esc(a.desc[S.lang])}${fmtSample ? ' ' + t('fmt.' + fmtSample[0] + '.p') : ''}</p>
       </aside>
       <div class="planbox">
         <div class="tabs" role="toolbar" aria-label="${esc(t('apt.tabs_aria'))}">
           <button class="on" data-view="plan" aria-pressed="true">${t('apt.t_plan')}</button>
-          ${hasL2 ? `<button class="m-only on" data-lvl="1" aria-pressed="true">${t('c.level')}&nbsp;1</button><button class="m-only" data-lvl="2" aria-pressed="false">${t('c.level')}&nbsp;2</button>` : ''}
+          ${hasL2 ? `<button class="m-only on" data-lvl="1" aria-pressed="true">${t('c.level_n', { l: 1 })}</button><button class="m-only" data-lvl="2" aria-pressed="false">${t('c.level_n', { l: 2 })}</button>` : ''}
           <span class="sep s1" aria-hidden="true"></span>
           <button class="on" data-furn="furnished" aria-pressed="true">${t('apt.t_furn')}</button><button data-furn="unfurnished" aria-pressed="false">${t('apt.t_unfurn')}</button>
           <span class="sep" aria-hidden="true"></span>
           ${a.d3 ? `<button data-view="3d" aria-pressed="false">3D</button>` : ''}<button data-view="floor" aria-pressed="false">${t('apt.t_floor')}</button><button data-view="window" aria-pressed="false">${t('apt.t_window')}</button>
         </div>
-        <div class="plan-stage" id="stage">
+        <div class="plan-stage sq sq--off sq--tl" id="stage">
           <div class="orient"><span class="cmp" role="img" aria-label="${esc(t('floor.north'))}"></span></div>
           ${a.ft.includes('rv') ? `<span class="side-lbl top">${t('apt.side_rv')}</span>` : ''}
           <div class="view on" data-v="plan"><div class="levels${hasL2 ? '' : ' one'}">
@@ -89,13 +97,14 @@ export async function render(app, r) {
         </div>
         <div class="plan-note"><span>${t('apt.plan_note')}</span><button class="link" id="pdfLink">${t('apt.pdf_plan')}</button></div>
       </div>
-      <aside class="contact-card">
+      <aside class="contact-card sq sq--off">
         <div class="kick">${t('apt.your_mgr')}</div>
         <div class="mgr">${img(mg.img, mg.name, { sizes: '64px' })}<div><b>${mg.name}</b><small>${t('team.' + mg.id + '.role')} · ${mg.langs.join(' · ')}</small><small><a href="${PHONE_HREF}">${PHONE.replace(/ /g, NB)}</a></small></div></div>
         <div class="acts">
-          <a class="btn primary" href="${href('contacts?s=visit&apt=' + a.n)}">${t('c.book')}</a>
+          <button class="btn primary" id="leadBtn" type="button">${t('lead.btn')}</button>
           <a class="btn wa" href="${WA}?text=${encodeURIComponent(t('c.wa_apt', { n: a.n }))}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn ghost" href="${PHONE_HREF}">${t('c.call')} ${PHONE.replace(/ /g, NB)}</a>
+          <a class="btn ghost" href="${href('contacts?s=visit&apt=' + a.n)}">${t('c.book')}</a>
           <button class="btn ${res ? 'dark' : 'ghost'}" id="holdBtn">${res ? t('apt.notify') : t('apt.hold')}</button>
           <button class="btn ghost" id="pdfBtn">${t('apt.pdf')}</button>
         </div>
@@ -125,7 +134,7 @@ export async function render(app, r) {
           <p class="lead" style="font-size:1.125rem;margin-top:12px">${t('apt.d3_p')}</p>
           <div class="ctl" id="v3ctl"><button class="btn primary sm" id="v3rot">↻ ${t('apt.rotate')}</button></div>
           <div class="ctl" id="v3more" hidden>
-            ${a.l === 2 ? `<span class="seg" role="group" aria-label="${esc(t('c.levels'))}"><button class="btn ghost sm" data-lv="1">${t('c.level')} 1</button><button class="btn ghost sm" data-lv="2">${t('c.level')} 2</button><button class="btn ghost sm on" data-lv="both">${t('apt.both')}</button></span>` : ''}
+            ${a.l === 2 ? `<span class="seg" role="group" aria-label="${esc(t('c.levels'))}"><button class="btn ghost sm" data-lv="1">${t('c.level_n', { l: 1 })}</button><button class="btn ghost sm" data-lv="2">${t('c.level_n', { l: 2 })}</button><button class="btn ghost sm on" data-lv="both">${t('apt.both')}</button></span>` : ''}
             <button class="btn ghost sm" id="v3walls" aria-pressed="false">${t('apt.walls_full')}</button>
             <button class="btn ghost sm" id="v3left" aria-label="${esc(t('apt.turn_left'))}">←</button><button class="btn ghost sm" id="v3right" aria-label="${esc(t('apt.turn_right'))}">→</button>
             <button class="btn ghost sm" id="v3fs">${t('apt.fullscreen')}</button>
@@ -156,6 +165,7 @@ export async function render(app, r) {
     ${res ? '' : simSect}
   </div>`;
 
+  planSrc($('#planImg', app), a.plan.f1); if (hasL2) planSrc($('#planImg2', app), a.plan.f2);
   // ---------- вкладки плана ----------
   const stage = $('#stage', app);
   function press(sel, b) { $$(sel, app).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }
@@ -168,8 +178,8 @@ export async function render(app, r) {
   $$('.tabs [data-furn]', app).forEach(b => b.addEventListener('click', () => {
     press('.tabs [data-furn]', b);
     const k = b.dataset.furn === 'furnished' ? 'f' : 'u';
-    $('#planImg', app).src = a.plan[k + '1'] || a.plan.f1;
-    const i2 = $('#planImg2', app); if (i2) i2.src = a.plan[k + '2'] || a.plan.f2;
+    planSrc($('#planImg', app), a.plan[k + '1'] || a.plan.f1);
+    const i2 = $('#planImg2', app); if (i2) planSrc(i2, a.plan[k + '2'] || a.plan.f2);
   }));
   $$('.tabs [data-lvl]', app).forEach(b => b.addEventListener('click', () => { press('.tabs [data-lvl]', b); stage.classList.toggle('show-l2', b.dataset.lvl === '2'); }));
 
@@ -201,6 +211,7 @@ export async function render(app, r) {
   }
 
   // ---------- действия ----------
+  $('#leadBtn', app).addEventListener('click', () => leadModal(a.n));
   $('#holdBtn', app).addEventListener('click', e => holdModal(a, res, e.currentTarget));
   const pdf = () => modal(`<h2 class="h3">${t('apt.pdf_h')}</h2><p class="muted">${t('apt.pdf_p', { n: a.n })}</p><div class="btns"><a class="btn primary" href="${WA}?text=${encodeURIComponent(t('apt.pdf_wa', { n: a.n }))}" target="_blank" rel="noopener">${t('apt.pdf_ask')}</a><button class="btn ghost" data-close>${t('c.close')}</button></div>`);
   $('#pdfBtn', app).addEventListener('click', pdf);

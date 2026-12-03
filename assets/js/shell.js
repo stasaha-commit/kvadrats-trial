@@ -1,6 +1,6 @@
-// Шапка (меню · логотип · язык · контакты · «Квартиры»), полноэкранное меню, подвал, нижняя панель телефона,
+// Шапка (меню · логотип · язык · контакты · «Лофты»), полноэкранное меню, подвал, нижняя панель телефона,
 // появление блоков и параллакс. Перерисовывается при смене языка.
-import { t, href, esc, S, LANGS, PHONE, PHONE_HREF, WA, EMAIL, NB, $, $$, REDUCED, store } from './core.js';
+import { t, href, esc, S, LANGS, PHONE, PHONE_HREF, WA, EMAIL, NB, $, $$, REDUCED, store, leadModal } from './core.js';
 
 const PHONE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
 const phoneTxt = PHONE.replace(/ /g, NB);
@@ -21,7 +21,7 @@ export function renderShell() {
     <button class="lang-m" id="langBtn" aria-label="${esc(t('nav.language_next'))}"><b>${S.lang.toUpperCase()}</b>&nbsp;▾</button>
     <a class="contacts" href="${href('contacts')}">${t('nav.contacts')}</a>
     <a class="phone-m" href="${PHONE_HREF}" aria-label="${esc(t('nav.call') + ' ' + PHONE)}">${PHONE_SVG}</a>
-    <a class="btn primary sm" href="${href('apartments')}">${t('nav.apartments')}</a>
+    <a class="btn primary sm" href="${href('apartments')}">${t('nav.lofts')}</a>
   </div>`;
 
   const last = store.get('last', null);
@@ -40,29 +40,30 @@ export function renderShell() {
   ${cont}
   </nav>
   <div class="sub">
-    <div class="kick">${t('nav.apartments')}</div>
+    <div class="kick">${t('nav.lofts')}</div>
     <a href="${href('buildings')}">${t('nav.sub_plan')}</a><a href="${href('apartments')}">${t('nav.sub_catalog')}</a><a href="${href('apartments?v=table')}">${t('nav.sub_table')}</a>
     <div class="kick">${t('nav.collections')}</div>
     <a href="${href('collections/river')}">${t('coll.river.name')}</a><a href="${href('collections/garden')}">${t('coll.garden.name')}</a><a href="${href('collections/compact')}">${t('coll.compact.name')}</a><a href="${href('collections/top')}">${t('coll.top.name')}</a>
     <div class="kick">${t('nav.about')}</div>
-    <a href="${href('about?s=history')}">${t('nav.sub_history')}</a><a href="${href('about?s=architecture')}">${t('nav.sub_arch')}</a><a href="${href('about?s=construction')}">${t('nav.sub_progress')}</a><a href="${href('about?s=quarter')}">${t('nav.sub_quarter')}</a><a href="${href('location')}">${t('nav.sub_location')}</a><a href="${href('documents')}">${t('nav.documents')}</a>
+    <a href="${href('about?s=history')}">${t('nav.sub_history')}</a><a href="${href('about?s=architecture')}">${t('nav.sub_arch')}</a><a href="${href('about?s=quarter')}">${t('nav.sub_quarter')}</a><a href="${href('location')}">${t('nav.sub_location')}</a><a href="${href('documents')}">${t('nav.documents')}</a>
     <div class="kick">${t('nav.contacts')}</div>
     <a href="${href('contacts?s=visit')}">${t('c.book')}</a><a href="${href('contacts?s=team')}">${t('nav.sub_team')}</a><a href="${href('contacts?s=faq')}">${t('nav.sub_faq')}</a><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a>
   </div>
-  <div class="foot"><div><b>${phoneTxt}</b> · ${EMAIL} · Latgales iela 322, Rīga</div><div>${t('c.sales_start')}</div></div>`;
+  <div class="foot"><div><b>${phoneTxt}</b> · ${EMAIL} · Latgales iela 322, Rīga</div><div>${t('contacts.hours_line')}</div></div>`;
 
   $('#ftr').innerHTML = `
   <div class="container">
     <div class="grid">
       <div class="col"><img class="logo" src="assets/img/logo_dark_bg.svg" alt="Kvadrāts" width="180" height="36" loading="lazy"><div>${t('foot.tagline')}<br>Latgales iela 322, Rīga, LV&#8209;1063</div><div style="margin-top:16px"><a class="plain" href="${PHONE_HREF}"><b style="color:#FBFBFB;font-weight:500">${phoneTxt}</b></a> · <a class="plain" href="mailto:${EMAIL}">${EMAIL}</a></div></div>
-      <div class="col"><div class="kick">${t('nav.apartments')}</div><a href="${href('buildings')}">${t('nav.choose')}</a><a href="${href('apartments')}">${t('nav.catalog')}</a><a href="${href('collections')}">${t('nav.collections')}</a><a href="${href('invest')}">${t('nav.invest')}</a></div>
-      <div class="col"><div class="kick">${t('nav.about')}</div><a href="${href('about?s=history')}">${t('foot.history')}</a><a href="${href('about?s=architecture')}">${t('foot.architecture')}</a><a href="${href('about?s=construction')}">${t('foot.construction')}</a><a href="${href('location')}">${t('foot.location')}</a></div>
+      <div class="col"><div class="kick">${t('nav.lofts')}</div><a href="${href('buildings')}">${t('nav.choose')}</a><a href="${href('apartments')}">${t('nav.catalog')}</a><a href="${href('collections')}">${t('nav.collections')}</a><a href="${href('invest')}">${t('nav.invest')}</a></div>
+      <div class="col"><div class="kick">${t('nav.about')}</div><a href="${href('about?s=history')}">${t('foot.history')}</a><a href="${href('about?s=architecture')}">${t('foot.architecture')}</a><a href="${href('location')}">${t('foot.location')}</a></div>
       <div class="col"><div class="kick">${t('nav.contacts')}</div><a href="${href('contacts')}">${t('foot.office')}</a><a href="${href('contacts?s=visit')}">${t('c.book')}</a><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a><a href="${href('documents')}">${t('foot.documents')}</a></div>
     </div>
     <div class="legal"><div>${t('foot.seller')} · Latgales iela 322, Rīga, LV&#8209;1063 · © 2026 Kvadrāts</div><div>${t('foot.legal')}</div></div>
   </div>`;
 
-  $('#mbar').innerHTML = `<a class="btn ghost" href="${PHONE_HREF}">${t('c.call')}</a><a class="btn wa" href="${WA}" target="_blank" rel="noopener">WhatsApp</a><a class="btn primary" href="${href('contacts?s=visit')}">${t('c.book')}</a>`;
+  const waText = S.loft ? '?text=' + encodeURIComponent(t('c.wa_apt', { n: S.loft })) : '';
+  $('#mbar').innerHTML = `<a class="btn ghost" href="${PHONE_HREF}">${t('c.call')}</a><a class="btn wa" id="mbWa" href="${WA}${waText}" target="_blank" rel="noopener">WhatsApp</a><button class="btn primary" type="button" id="mbLead">${t('lead.btn')}</button>`;
   $('#mbar').setAttribute('aria-label', t('nav.contact_bar'));
   $('#skip').textContent = t('nav.skip');
   bindShell();
@@ -84,6 +85,8 @@ function bindShell() {
   $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
   // адрес мог измениться без перехода (фильтры, выбранная квартира): ссылка языка считается в момент нажатия
   $$('.hdr .lang a').forEach(a => a.addEventListener('click', () => { a.href = langHref(a.dataset.lang); }));
+  // заявка из нижней панели: на странице лофта номер подставляется сам (S.loft)
+  $('#mbLead').addEventListener('click', () => leadModal(S.loft));
   $('#langBtn').addEventListener('click', () => {
     const n = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length];
     location.hash = langHref(n).slice(1);

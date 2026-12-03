@@ -19,14 +19,15 @@ export async function render(app, r) {
   app.innerHTML = `
   <div class="container wide">
     <div class="bld-head">
-      <div><div class="kick">${t('bld.kick')}</div><h1 class="h1">${t('bld.h1')}</h1></div>
-      <div class="steps" aria-label="${esc(t('bld.steps_aria'))}"><span class="on">${t('bld.step1')}</span><span>${t('bld.step2')}</span><span>${t('bld.step3')}</span></div>
+      <div><div class="kick mk">${t('bld.kick')}</div><h1 class="h1">${t('bld.h1')}</h1></div>
+      <p class="muted bld-lead">${t('bld.lead')}</p>
     </div>
     <div class="bld-grid">
       <div>
-        <div class="render" id="render">
+        <div class="render sq sq--off" id="render">
           ${img('building_day', t('bld.alt_day'), { eager: true, sizes: '(max-width:1100px) 100vw, 75vw' })}
-          ${img('building_night', '', { cls: 'night', sizes: '(max-width:1100px) 100vw, 75vw' })}
+          ${img('building_night', t('bld.alt_night'), { cls: 'night', sizes: '(max-width:1100px) 100vw, 75vw' })}
+          <span class="render-tag">${t('home.render')}</span>
           <svg class="hot" id="hot" viewBox="${B.viewBox}" preserveAspectRatio="none" role="group" aria-label="${esc(t('bld.hot_aria'))}"></svg>
           ${pins}
           <div class="river">${t('bld.river')}</div>
@@ -41,7 +42,7 @@ export async function render(app, r) {
         <div class="kick" id="bKick">${t('bld.quarter_kick')}</div>
         <div class="big" id="bBig">${t('bld.quarter_big', { n: T0.total, a: T0.avail })}</div>
         <div class="sub" id="bSub"><span class="hint-d">${t('bld.hover')} </span>${t('bld.prices_from_list')}</div>
-        <dl><div><dt>${t('c.area')}</dt><dd id="bArea">${dec(T0.area_min)}–${dec(T0.area_max)}${NB}${m2()}</dd></div><div><dt>${t('c.price_from')}</dt><dd id="bPrice">${money(T0.min_price)}</dd></div><div><dt>${t('c.rooms')}</dt><dd id="bRooms">1 · 2 · 3 · 4</dd></div><div><dt>${t('ft.rv')}</dt><dd id="bRiver">${tp('c.apts_n', T0.feat.rv)}</dd></div></dl>
+        <dl><div><dt>${t('c.area')}</dt><dd id="bArea">${dec(T0.area_min)}–${dec(T0.area_max)}${NB}${m2()}</dd></div><div><dt>${t('c.price_from')}</dt><dd id="bPrice">${money(T0.min_price)}</dd></div><div><dt>${t('c.rooms')}</dt><dd id="bRooms">1 · 2 · 3 · 4</dd></div><div><dt>${t('ft.rv')}</dt><dd id="bRiver">${tp('c.lofts_n', T0.feat.rv)}</dd></div></dl>
         <div class="floors" id="bFloors"></div>
         <div class="acts"><a class="btn primary" id="bOpen" href="${href('apartments')}">${t('bld.all_apts')}</a><a class="btn ghost" href="${href('apartments')}">${t('bld.catalog')}</a></div>
       </aside>
@@ -61,12 +62,12 @@ export async function render(app, r) {
   function show(u, f) {
     const list = f ? A.items.filter(x => x.u === u && x.f === f) : ofUnit(u), s = stats(list);
     $('#bKick', app).textContent = f ? t('bld.kick_floor', { u, f, of: U[u].floors }) : t('bld.kick_unit', { u, n: U[u].floors });
-    $('#bBig', app).textContent = t('bld.big', { n: tp('c.apts_n', s.n), a: tp('c.avail_n', s.av) });
+    $('#bBig', app).textContent = t('bld.big', { n: tp('c.lofts_n', s.n), a: tp('c.avail_n', s.av) });
     $('#bSub', app).textContent = t('bld.name.' + u);
     $('#bArea', app).textContent = dec(s.amin) + '–' + dec(s.amax) + NB + m2();
     $('#bPrice', app).textContent = s.pmin ? money(s.pmin) : t('c.on_request');
     $('#bRooms', app).textContent = s.rooms.join(' · ');
-    $('#bRiver', app).textContent = tp('c.apts_n', s.river);
+    $('#bRiver', app).textContent = tp('c.lofts_n', s.river);
     let fh = '';
     for (let i = 1; i <= U[u].floors; i++) {
       const fs = U[u].per_floor[i];
@@ -95,7 +96,7 @@ export async function render(app, r) {
   // карточки корпусов
   $('#ucards', app).innerHTML = UNITS.map(u => {
     const s = stats(ofUnit(u)), g = ofUnit(u).filter(x => x.ft.includes('pg')).length;
-    return `<a class="ucard" href="${href(floorPath(u, firstFree(u)))}" data-u="${u}"><div class="kick">${t('c.building')}</div><div class="letter">${u}</div><div class="name">${t('bld.name.' + u)}</div><div class="avail"><b>${s.av} <span style="font-size:1rem;color:var(--text-2);font-weight:400">${t('c.of')} ${s.n}</span></b><span>${t('c.available')}</span></div><div class="bar"><i style="width:${Math.round(100 * s.av / s.n)}%"></i></div><ul><li><span>${t('bld.floors')}</span><b>${U[u].floors}</b></li><li><span>${t('c.area')}</span><b>${dec(s.amin)}–${dec(s.amax)}${NB}${m2()}</b></li><li><span>${t('c.price_from')}</span><b>${s.pmin ? money(s.pmin) : t('c.on_request')}</b></li><li><span>${t('c.rooms')}</span><b>${s.rooms.join(' · ')}</b></li><li><span>${t('bld.river_garden')}</span><b>${s.river} · ${g}</b></li></ul><span class="link">${t('bld.choose_floor')}</span></a>`;
+    return `<a class="ucard sq${'ZH'.includes(u) ? ' sq--off' : ' sq--off sq--tl'}" href="${href(floorPath(u, firstFree(u)))}" data-u="${u}"><div class="kick">${t('c.building')}</div><div class="letter">${u}</div><div class="name">${t('bld.name.' + u)}</div><div class="avail"><b>${s.av} <span style="font-size:1rem;color:var(--text-2);font-weight:400">${t('c.of')} ${s.n}</span></b><span>${t('c.available')}</span></div><div class="bar"><i style="width:${Math.round(100 * s.av / s.n)}%"></i></div><ul><li><span>${t('bld.floors')}</span><b>${U[u].floors}</b></li><li><span>${t('c.area')}</span><b>${dec(s.amin)}–${dec(s.amax)}${NB}${m2()}</b></li><li><span>${t('c.price_from')}</span><b>${s.pmin ? money(s.pmin) : t('c.on_request')}</b></li><li><span>${t('c.rooms')}</span><b>${s.rooms.join(' · ')}</b></li><li><span>${t('bld.river_garden')}</span><b>${s.river} · ${g}</b></li></ul><span class="link">${t('bld.choose_floor')}</span></a>`;
   }).join('');
   $$('.ucard', app).forEach(a => a.addEventListener('mouseenter', () => { if (window.innerWidth > 1100) show(a.dataset.u, null); }));
   // телефон: корпус → этажи

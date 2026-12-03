@@ -4,26 +4,40 @@ import { t, S, NB } from '../core.js';
 
 const m = v => v + NB + (S.lang === 'ru' ? 'м' : 'm');
 
+// v4: маршруты от квартала (пунктир) к школе № 51, детским садам № 193 и № 196, Maxima, Rimi в ТЦ «Dole»,
+// остановке «Rasas iela» и променаду. Новые точки (OpenStreetMap, 03.12.2026) поставлены по смещению от квартала;
+// схема не в масштабе, расстояния по прямой из data/map.json, округлены до 10 м.
+const HOME = [400, 330];
+const ROUTES = [
+  // [ключ подписи, x, y, расстояние м, подпись: x, y, anchor]
+  ['m_school', 131, 98, 710, 139, 92, 'start'],
+  ['m_kinder', 224, 200, 440, 216, 192, 'end'],
+  ['m_kinder196', 282, 246, 300, 274, 262, 'end'],
+  ['m_maxima', 376, 240, 200, 368, 236, 'end'],
+  ['m_dole', 424, 207, 250, 432, 203, 'start'],
+  ['m_rasas', 620, 271, 330, 600, 330, 'start'],   // на Latgales iela к востоку от квартала (OSM: 332 м на ВЮВ)
+  ['m_prom', 370, 362, 90, 362, 380, 'end'],
+];
+
 export function locMap() {
+  const routes = ROUTES.map(r => `<path d="M${HOME[0]},${HOME[1]} L${r[1]},${r[2]}" stroke="#E06C5F" stroke-width="1.5" stroke-dasharray="4 5" fill="none" opacity=".85"/>`).join('');
+  const pts = ROUTES.map(r => `<circle cx="${r[1]}" cy="${r[2]}" r="4.5" fill="${r[0] === 'm_prom' ? '#4E6573' : '#2D2926'}"/><text x="${r[4]}" y="${r[5]}" text-anchor="${r[6]}">${t('loc.' + r[0])} · ${m(r[3])}</text>`).join('');
   return `<svg viewBox="0 0 800 560" role="img" aria-label="${t('loc.map_aria')}">
   <rect width="800" height="560" fill="#EDEBE8"/>
   <path d="M-20,120 C140,160 230,300 330,420 S520,600 560,620 L-20,620 Z" fill="#D5DEE4"/>
   <text x="90" y="420" font-family="Manrope,Arial" font-size="13" font-weight="600" letter-spacing="2" fill="#4E6573" transform="rotate(40 90 420)">DAUGAVA</text>
   <path d="M-20,60 L820,340" stroke="#FBFBFB" stroke-width="18" fill="none"/><path d="M-20,60 L820,340" stroke="#D9D5D0" stroke-width="2" fill="none"/>
-  <text x="560" y="232" font-family="Manrope,Arial" font-size="12" fill="#6E6A66" transform="rotate(19 560 232)">Latgales iela</text>
+  <text x="680" y="286" font-family="Manrope,Arial" font-size="12" fill="#6E6A66" transform="rotate(19 680 286)">Latgales iela</text>
   <path d="M-20,90 L820,370" stroke="#B9B4AE" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
   <path d="M300,-20 L480,560" stroke="#FBFBFB" stroke-width="8" fill="none"/>
-  <g font-family="Manrope,Arial" font-size="13" fill="#575451">
-    <circle cx="344" cy="174" r="4" fill="#8A8580"/><text x="352" y="170">${t('loc.m_tram')} · ${m(330)}</text>
-    <circle cx="424" cy="207" r="4" fill="#8A8580"/><text x="432" y="203">${t('loc.m_dole')} · ${m(250)}</text>
-    <circle cx="458" cy="224" r="4" fill="#8A8580"/><text x="466" y="238">${t('loc.m_vca')}</text>
-    <circle cx="224" cy="200" r="4" fill="#8A8580"/><text x="100" y="190">${t('loc.m_kinder')} · ${m(440)}</text>
-    <circle cx="131" cy="98" r="4" fill="#8A8580"/><text x="30" y="90">${t('loc.m_school')} · ${m(710)}</text>
-    <circle cx="600" cy="419" r="4" fill="#8A8580"/><text x="608" y="432">${t('loc.m_park')}</text>
-    <circle cx="370" cy="362" r="4" fill="#4E6573"/><text x="378" y="375">${t('loc.m_prom')} · ${m(90)}</text>
-    <circle cx="510" cy="528" r="4" fill="#4E6573"/><text x="520" y="520">${t('loc.m_beach')} · ${m(710)}</text>
+  ${routes}
+  <g font-family="Manrope,Arial" font-size="12.5" fill="#3F3B38">
+    <circle cx="344" cy="174" r="4" fill="#8A8580"/><text x="352" y="170" fill="#6E6A66">${t('loc.m_tram')} · ${m(330)}</text>
+    <circle cx="600" cy="419" r="4" fill="#8A8580"/><text x="608" y="432" fill="#6E6A66">${t('loc.m_park')}</text>
+    <circle cx="510" cy="528" r="4" fill="#4E6573"/><text x="520" y="520" fill="#6E6A66">${t('loc.m_beach')} · ${m(710)}</text>
+    ${pts}
   </g>
-  <g transform="translate(400,330)"><rect x="-24" y="-24" width="48" height="48" fill="#E06C5F" transform="rotate(19)"/><text x="0" y="5" text-anchor="middle" font-family="Manrope,Arial" font-size="12" font-weight="700" fill="#fff">K</text><text x="0" y="-36" text-anchor="middle" font-family="Manrope,Arial" font-size="13" font-weight="600" fill="#2D2926">KVADRĀTS · Latgales iela 322</text></g>
+  <g transform="translate(400,330)"><rect x="-24" y="-24" width="48" height="48" fill="#E06C5F" transform="rotate(19)"/><text x="0" y="5" text-anchor="middle" font-family="Manrope,Arial" font-size="12" font-weight="700" fill="#fff">K</text><text x="30" y="40" text-anchor="start" font-family="Manrope,Arial" font-size="13" font-weight="600" fill="#2D2926">KVADRĀTS · Latgales iela 322</text></g>
 </svg>`;
 }
 

@@ -2,6 +2,7 @@
 // (Sources/site sources/Data/map_points.json → data/map.json). Честные минуты: трамвай, машина.
 import { t, href, esc, fmt, dec, mapData, $, NB, S, img } from '../core.js';
 import { locMap } from './mapsvg.js';
+import { centerMap } from './home.js';
 
 export const cls = 'page-text page-loc';
 const CATS = [['park', 'river'], ['tram', 'transport'], ['bus', 'transport'], ['train', 'transport'], ['plane', 'transport'], ['other', 'city'], ['store', 'shops'], ['clinic', 'health'], ['kindergarten', 'kids'], ['school', 'kids'], ['gym', 'sport'], ['tennis', 'sport']];
@@ -22,13 +23,13 @@ export async function render(app) {
   app.innerHTML = `
   <div class="container">
     <div class="text-head">
-      <div class="kick">${t('nav.sub_location')}</div>
+      <div class="kick mk">${t('nav.sub_location')}</div>
       <h1 class="h1">${t('loc.h')}</h1>
       <p class="lead muted">${t('loc.lead')}</p>
     </div>
     <div class="loc-grid">
       <div>
-        <div class="map">${locMap()}<div class="note">${t('loc.map_note')}</div></div>
+        <div class="map sq sq--off"><div class="map-sc">${locMap()}</div><div class="map-hint">${t('loc.map_hint')}</div><div class="note">${t('loc.map_note')}</div></div>
         <div class="loc-facts">
           <div><b>${t('loc.k1_b')}</b>${t('loc.k1')}</div>
           <div><b>${t('loc.k2_b')}</b>${t('loc.k2')}</div>
@@ -43,4 +44,5 @@ export async function render(app) {
     </div>
     <div class="cta-row"><a class="btn primary" href="${href('buildings')}">${t('c.choose_plan')}</a><a class="btn ghost" href="${href('contacts?s=office')}">${t('loc.office')}</a></div>
   </div>`;
+  centerMap(app);
 }

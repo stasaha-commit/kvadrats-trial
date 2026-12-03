@@ -1,6 +1,6 @@
 // Контакты (ТЗ гл. 15, макет contacts.html): телефон, WhatsApp, три менеджера с фото, форма записи на показ
 // (без отправки: проверка, подтверждение, запись в консоль), офис со схематической картой, часы, вопросы.
-import { t, href, esc, $, $$, NB, PHONE, PHONE_HREF, WA, EMAIL, bindForm, S } from '../core.js';
+import { t, href, esc, $, $$, NB, PHONE, PHONE_HREF, WA, EMAIL, bindForm, S, leadModal } from '../core.js';
 import { TEAM, teamCard } from './team.js';
 import { officeMap } from './mapsvg.js';
 
@@ -26,20 +26,20 @@ export async function render(app, r) {
   app.innerHTML = `
   <div class="container">
     <div class="c-head">
-      <div><div class="kick">${t('nav.contacts')}</div><h1 class="h1">${t('contacts.h1')}</h1></div>
+      <div><div class="kick mk">${t('nav.contacts')}</div><h1 class="h1">${t('contacts.h1')}</h1></div>
       <div>
         <div class="big"><a href="${PHONE_HREF}">${ph}</a></div>
         <div class="muted small" style="margin-top:6px">${EMAIL} · Latgales iela 322, Rīga, LV&#8209;1063 · ${t('contacts.hours_line')}</div>
-        <div class="ways"><a class="btn wa" href="${WA}" target="_blank" rel="noopener">WhatsApp</a><a class="btn primary" href="${href('contacts?s=visit')}">${t('c.book')}</a><a class="btn ghost" href="${href('contacts?s=office')}">${t('contacts.office_btn')}</a></div>
+        <div class="ways"><button class="btn primary" type="button" id="cLead">${t('lead.btn')}</button><a class="btn wa" href="${WA}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="${href('contacts?s=visit')}">${t('c.book')}</a><a class="btn ghost" href="${href('contacts?s=office')}">${t('contacts.office_btn')}</a></div>
       </div>
     </div>
     <section class="section tight" id="team" aria-labelledby="teamH">
-      <div class="kick">${t('contacts.team_k')}</div>
+      <div class="kick mk">${t('contacts.team_k')}</div>
       <h2 class="h2" style="margin:8px 0 var(--sp-6)" id="teamH">${t('contacts.team_h')}</h2>
       <div class="team">${TEAM.map(teamCard).join('')}</div>
     </section>
     <section class="section tight c-grid" id="visit">
-      <form class="form" id="cForm">
+      <form class="form sq sq--off" id="cForm">
         <div class="kick">${t('c.book')}</div>
         <h2 class="h2" style="font-size:2rem;margin:8px 0 var(--sp-5)">${t('contacts.form_h')}</h2>
         <div class="row"><label class="field"><span>${t('form.name')} *</span><input name="name" required autocomplete="name" placeholder="${esc(t('form.name_ph'))}"></label><label class="field"><span>${t('form.phone')} *</span><input name="phone" required type="tel" autocomplete="tel" placeholder="+371"></label></div>
@@ -51,7 +51,7 @@ export async function render(app, r) {
         <div class="btns"><button class="btn primary" type="submit">${t('c.book')}</button><a class="btn wa" href="${WA}" target="_blank" rel="noopener">${t('contacts.wa')}</a></div>
         <div class="ok" role="status"><b style="font-weight:500">${t('form.ok_h')}</b> ${t('contacts.ok')}</div>
       </form>
-      <div class="office" id="office">
+      <div class="office sq sq--off sq--tl" id="office">
         <div class="kick">${t('contacts.office_k')}</div>
         <h2 class="h2" style="font-size:2rem;margin:8px 0 var(--sp-5)">${t('contacts.office_h')}</h2>
         <div class="map">${officeMap()}<div class="note">${t('contacts.map_note')}</div></div>
@@ -69,11 +69,12 @@ export async function render(app, r) {
       </div>
     </section>
     <section class="section tight" id="faq" aria-labelledby="faqH">
-      <div class="kick">${t('contacts.faq_k')}</div>
+      <div class="kick mk">${t('contacts.faq_k')}</div>
       <h2 class="h2" style="margin:8px 0 var(--sp-6)" id="faqH">${t('contacts.faq_h')}</h2>
       <div class="faq"><div>${faq.slice(0, 3).join('')}</div><div>${faq.slice(3).join('')}</div></div>
     </section>
   </div>`;
-  bindForm($('#cForm', app), { form: 'viewing', apartment: apt });
+  bindForm($('#cForm', app), { form: 'viewing', loft: apt });
+  $('#cLead', app).addEventListener('click', () => leadModal(apt));
   $$('.slots .chip', app).forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }));
 }

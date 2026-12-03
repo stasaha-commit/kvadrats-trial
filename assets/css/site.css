@@ -1388,3 +1388,215 @@ img{height:auto}
   .page-floor .selrow .grp{flex-wrap:wrap}
 }
 @media (min-width:768px) and (max-width:1100px){.page-floor table.t th:nth-child(6),.page-floor table.t td:nth-child(6){display:none}.page-floor table.t th,.page-floor table.t td{padding-left:8px;padding-right:8px}}
+
+/* ======================= ОБНОВЛЕНИЕ v4 (03.12.2026): ТЗ v4, бриф UPDATE_v4.md ======================= */
+/* ---------- Рамки-квадраты (ТЗ v4 гл. 7, рис. 6): квадрат задаёт форму, пространство продолжается за его границами ----------
+   .sq          тонкая рамка по краю элемента (::before, поверх содержимого, клики проходят насквозь)
+   .sq--off     вторая рамка, смещённая вправо-вниз (::after); видна только снаружи элемента: правая и нижняя стороны
+                целиком, верхняя и левая короткими «хвостами», поэтому не ложится на текст и фон элемента
+   .sq--tl      смещение влево-вверх (чередуем по блокам, рамки намеренно несимметричны)
+   .sq--coral   коралловый квадрат 65 % высоты в правом верхнем углу, частично поверх фото/плана (::after)
+   .mk          маленький пустой квадрат перед кикером раздела (как квадрат в логотипе)
+   Не больше двух рамок на элемент (::before + ::after). Элементы с overflow:hidden (.fig) оборачиваем в .sq. */
+:root{--frame-w:1px;--frame-c:#2D2926;--frame-coral:#E06C5F;--frame-off:12px;--mark:22px}
+@media (max-width:767px){:root{--frame-off:7px;--mark:16px}}
+.sq{position:relative}
+.sq::before{content:"";position:absolute;inset:0;border:var(--frame-w) solid var(--frame-c);pointer-events:none;z-index:3}
+.sq--off::after{content:"";position:absolute;top:var(--frame-off);left:var(--frame-off);right:calc(var(--frame-off) * -1);bottom:calc(var(--frame-off) * -1);
+  border-right:var(--frame-w) solid var(--frame-c);border-bottom:var(--frame-w) solid var(--frame-c);pointer-events:none;z-index:3;
+  background:linear-gradient(var(--frame-c),var(--frame-c)) right top/var(--frame-off) var(--frame-w) no-repeat,
+             linear-gradient(var(--frame-c),var(--frame-c)) left bottom/var(--frame-w) var(--frame-off) no-repeat}
+.sq--off.sq--tl::after{top:calc(var(--frame-off) * -1);left:calc(var(--frame-off) * -1);right:var(--frame-off);bottom:var(--frame-off);
+  border:0;border-left:var(--frame-w) solid var(--frame-c);border-top:var(--frame-w) solid var(--frame-c);
+  background:linear-gradient(var(--frame-c),var(--frame-c)) left bottom/var(--frame-off) var(--frame-w) no-repeat,
+             linear-gradient(var(--frame-c),var(--frame-c)) right top/var(--frame-w) var(--frame-off) no-repeat}
+.sq--coral::after{content:"";position:absolute;top:calc(var(--frame-off) * -1);right:calc(var(--frame-off) * -1);height:65%;aspect-ratio:1;
+  border:var(--frame-w) solid var(--frame-coral);pointer-events:none;z-index:3}
+.sq--off.sq--coral::after{border-color:var(--frame-coral);background-image:linear-gradient(var(--frame-coral),var(--frame-coral)),linear-gradient(var(--frame-coral),var(--frame-coral))}
+/* на тёмных фото и рендерах рамка светлая */
+.sq.on-dark::before{border-color:rgba(251,251,251,.75)}
+/* метка-квадрат перед кикером */
+.kick.mk{display:flex;align-items:flex-end;gap:10px}
+.kick.mk::before{content:"";flex:0 0 auto;width:var(--mark);height:var(--mark);border:var(--frame-w) solid var(--frame-coral);margin-bottom:.1em}
+.kick.mk.photo::before{border-color:#FBFBFB}
+.sq--mark{display:inline-block;width:var(--mark);height:var(--mark);border:var(--frame-w) solid var(--frame-coral)}
+/* обёртки .fig: высота задаётся обёртке, рамки не обрезаются */
+.hist-img .fig,.hist-arch .fig{height:100%}
+
+/* ---------- Шапка, нижняя панель ---------- */
+.mbar button.btn{cursor:pointer}
+@media (max-width:767px){.mbar .btn{white-space:nowrap;font-size:14px}.mbar{grid-template-columns:auto auto 1fr}}
+.lead-no{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;margin-bottom:var(--sp-4);background:var(--bg-panel);border-radius:var(--r-2);font-size:var(--fs-small);color:var(--text-2)}
+.lead-no b{font:var(--fw-display) 1.5rem/1 var(--f-serif);color:var(--text)}
+.form-m select,.field select{width:100%}
+
+/* ---------- Главная: первый экран с формулой ---------- */
+.page-home .hero .caps .display{max-width:22ch;font-size:clamp(2.5rem,0.9rem + 4.4vw,5.25rem);line-height:1.02}
+.page-home .hero .caps .sub{margin:var(--sp-3) 0 0;max-width:40ch;font:var(--fw-display) clamp(1.25rem,1rem + 1vw,2rem)/1.2 var(--f-serif);color:#FBFBFB}
+.page-home .hero .caps .lead{font-size:clamp(.9375rem,.85rem + .3vw,1.125rem);letter-spacing:.02em}
+.page-home .hero .caps .hero-cta{margin-top:var(--sp-4);text-shadow:none}
+@media (min-width:1101px){.page-home .hero .caps{bottom:156px}}   /* v4 сдача 2, А1: только для абсолютного блока на десктопе; зазор до плашки коллекций ≥ 12 px */
+@media (min-width:1101px) and (max-height:860px){.page-home .hero .caps .display{font-size:clamp(2.25rem,0.6rem + 3.6vw,4.25rem)}.page-home .hero .caps .in{padding:12px 0}}
+@media (max-width:767px){.page-home .hero .caps .display{font-size:2.25rem}.page-home .hero .caps .sub{font-size:1.25rem}.page-home .hero .caps .lead{font-size:.9375rem}}
+/* ---------- Два формата ---------- */
+.page-home .formats .fmt-lead{max-width:60ch;margin:0 0 var(--sp-7)}
+.page-home .fmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--sp-7) + var(--frame-off))}
+.page-home .fmt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:var(--sp-5);padding:var(--sp-5);background:var(--bg-panel)}
+.page-home .fmt-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.page-home .fmt-plans figure,.page-home .sp-plans figure{margin:0}
+.page-home .fmt-plans .pl,.page-home .sp-plans .pl{aspect-ratio:var(--ar);max-height:340px;margin:0 auto;display:flex;justify-content:center}
+.page-home .fmt-plans img,.page-home .sp-plans img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.page-home .fmt-plans figcaption,.page-home .sp-plans figcaption{margin-top:8px;font:var(--fw-semibold) var(--fs-caption)/1.3 var(--f-sans);letter-spacing:var(--ls-caption);text-transform:uppercase;color:var(--text-2);text-align:center}
+.page-home .fmt-body .h2{margin:6px 0 var(--sp-3);font-size:clamp(1.75rem,1.2rem + 1.6vw,2.75rem)}
+.page-home .fmt-facts{list-style:none;margin:0 0 var(--sp-4);padding:0;font-size:var(--fs-small)}
+.page-home .fmt-facts li{padding:6px 0;border-bottom:1px solid var(--line)}
+.page-home .fmt-facts li:first-child{font-weight:var(--fw-medium)}
+.page-home .fmt-body p{color:var(--text-2);margin:0 0 var(--sp-4)}
+.page-home .fmt-price{font:var(--fw-display) 2rem/1 var(--f-serif);margin-bottom:var(--sp-4);font-feature-settings:var(--tnum)}
+.page-home .fmt-price small{display:block;margin-top:6px;font:400 12px var(--f-sans);color:var(--text-2)}
+.page-home .fmt .btns{align-items:center;gap:12px 18px}
+@media (max-width:1280px){.page-home .fmt-grid{grid-template-columns:1fr}}
+@media (max-width:767px){.page-home .fmt{grid-template-columns:1fr;padding:var(--sp-4)}.page-home .fmt-plans .pl{max-height:260px}}
+/* ---------- Что значит жить просторно ---------- */
+.page-home .sp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--sp-8);align-items:center}
+.page-home .sp-grid .h1{font-size:clamp(2.25rem,1.3rem + 3vw,4rem);margin:var(--sp-4) 0 var(--sp-5)}
+.page-home .sp-grid .txt p{max-width:46ch;color:var(--text-2);font-size:1.0625rem}
+.page-home .bignums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--sp-4) + var(--frame-off));margin-top:var(--sp-6);margin-right:var(--frame-off)}
+.page-home .bignums>div{padding:var(--sp-4);font-size:var(--fs-small);color:var(--text-2)}
+.page-home .bignums b{display:block;font:var(--fw-display) clamp(2rem,1.4rem + 1.6vw,3rem)/1 var(--f-serif);color:var(--text);margin-bottom:8px;font-feature-settings:var(--tnum)}
+.page-home .sp-plans{padding:var(--sp-5);background:var(--bg-panel)}
+.page-home .sp-plans .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
+.page-home .sp-plans .pl{max-height:520px}
+.page-home .sp-plans p{margin:var(--sp-4) 0 0}
+@media (max-width:1100px){.page-home .sp-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.page-home .bignums{gap:calc(8px + var(--frame-off))}.page-home .bignums>div{padding:10px}.page-home .bignums b{font-size:1.75rem}.page-home .sp-plans{padding:var(--sp-4)}.page-home .sp-plans .pair{gap:var(--sp-3)}.page-home .sp-plans .pl{max-height:360px}.page-home .sp-plans figcaption{font-size:11px}}
+/* ---------- Выбор лофта ---------- */
+.page-home .choose{overflow:visible}
+.page-home .choose>img,.page-home .choose .hotwrap,.page-home .choose .ov{border-radius:var(--r-2)}
+.page-home .choose>img{position:absolute;inset:0}
+.page-home .choose .units-note{margin-top:6px;font-size:12px;text-align:right;color:#F2F2F2}
+/* ---------- Река и город ---------- */
+.page-home .loc .map,.page-loc .map{overflow:visible}
+.page-home .loc .map svg,.page-loc .map svg{border-radius:var(--r-2)}
+/* ---------- Реконструкция и история ---------- */
+.page-home .hist{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--sp-8);align-items:start}
+.page-home .hist-img{height:640px}
+.page-home .hist .txt .h2{margin:var(--sp-3) 0 var(--sp-5)}
+.page-home .hist .txt p{max-width:48ch;color:var(--text-2);font-size:1.0625rem}
+.page-home .hist .txt p.hist-walls{color:var(--text);font:var(--fw-display) 1.5rem/1.25 var(--f-serif)}
+.page-home .hist-arch{height:260px;margin:var(--sp-6) var(--frame-off) var(--sp-5) 0}
+@media (max-width:1100px){.page-home .hist{grid-template-columns:minmax(0,1fr)}.page-home .hist-img{height:440px}}
+@media (max-width:767px){.page-home .hist-img{height:320px}.page-home .hist-arch{height:220px}}
+/* ---------- Контакт ---------- */
+.page-home .team .m .sq img{display:block}
+.page-home .team .m .sq{margin-right:var(--frame-off)}
+.page-home .team{gap:calc(var(--sp-4) + var(--frame-off))}
+@media (max-width:767px){.page-home .team{gap:calc(8px + var(--frame-off))}.page-home .home-contact .btns .btn{flex:1 1 auto}}
+
+/* ---------- Выбор корпуса, план этажа ---------- */
+.page-bld .bld-lead{max-width:44ch;margin:0;align-self:end}
+.page-bld .render{overflow:visible}
+.page-bld .render>img{border-radius:var(--r-2)}
+.page-bld .ucards{gap:calc(var(--sp-4) + var(--frame-off))}
+.page-floor .plan-wrap{padding:6px 8px}
+.page-floor .stage{gap:calc(var(--sp-5) + var(--frame-off))}
+@media (max-width:767px){.page-floor .plan-wrap{padding:4px}}
+
+/* ---------- Страница лофта ---------- */
+.page-apt .facts .row dd{white-space:normal;text-align:right}
+.page-apt .area-note{margin:var(--sp-3) 0 0}
+.page-apt .apt-head .pr.sq{padding:var(--sp-4) var(--sp-5);margin-right:var(--frame-off)}
+.page-apt .contact-card{margin-right:var(--frame-off)}
+.page-apt .plan-stage.sq{margin-left:var(--frame-off);margin-top:var(--frame-off)}
+.page-apt .contact-card .acts #leadBtn{width:100%}
+@media (max-width:767px){.page-apt .apt-head .pr.sq{padding:var(--sp-3) var(--sp-4)}}
+
+/* ---------- Каталог, контакты, о проекте, инвесторам ---------- */
+.page-cat .cards{gap:calc(var(--sp-4) + var(--frame-off))}
+.page-contacts .team{gap:calc(var(--sp-4) + var(--frame-off))}
+.page-contacts .mgr{margin-right:var(--frame-off)}
+.page-contacts .office.sq{padding:var(--sp-5);margin:var(--frame-off) 0 0 var(--frame-off)}
+.page-contacts .form.sq{margin-right:var(--frame-off)}
+.page-about .story .imgs>.sq{margin-right:var(--frame-off)}
+.page-about .arch-card.sq{padding:var(--sp-4);margin:var(--sp-6) 0 0 var(--frame-off)}
+.page-invest .calcbox.sq{margin-right:var(--frame-off)}
+.page-home .sp-plans.sq--coral::after{height:38%}
+@media (max-width:767px){.mbar{grid-template-columns:auto auto minmax(0,1fr);gap:6px;padding-left:10px;padding-right:10px}.mbar .btn{padding:0 10px;font-size:12px;letter-spacing:.02em;min-width:0}}
+@media (max-width:374px){.mbar .btn{padding:0 7px;font-size:11px;letter-spacing:0}}
+/* рамки: элемент-основа должен быть позиционирован (на телефоне карточка менеджера на странице лофта static) */
+@media (max-width:1100px){.page-apt .contact-card.sq{position:relative}}
+.page-about .story .imgs>.sq{min-width:0}
+.page-about .story .imgs>.sq .fig,.page-home .hist-img .fig,.page-home .hist-arch .fig{width:100%}
+/* ===== v4, приёмка цикла 1 ===== */
+/* А2: коралловый квадрат не заходит на подписи фото; на узких экранах от ширины, а не от высоты */
+.page-home .hist-arch.sq--coral::after{height:48%}
+@media (max-width:767px){
+  .sq--coral::after{height:auto;width:34%;top:calc(var(--frame-off) * -1);right:calc(var(--frame-off) * -1)}
+  .page-home .hist-arch.sq--coral::after,.page-about .fig.wide.sq--coral::after{width:30%;top:6px;right:6px}
+}
+/* А3: фото дрона 2025 (леса, площадка): кадр по верхней части фасада */
+/* кадр почти квадратный и прижат вправо-вверх: леса башни (левая пятая часть снимка) и двор почти не попадают */
+.page-home .hist-img .fig img{object-position:100% 0}
+.page-home .hist-img{height:620px}
+.page-about .arch .fig.wide img{object-position:60% 12%}
+@media (max-width:1100px){.page-home .hist-img{height:min(620px,90vw)}}
+@media (max-width:767px){.page-home .hist-img{height:330px}}
+/* А4: видимая метка «Рендер» на рендерах квартала */
+.render-tag{position:absolute;left:12px;top:12px;z-index:4;padding:5px 8px;border-radius:2px;background:rgba(45,41,38,.62);color:#FBFBFB;font:var(--fw-semibold) var(--fs-caption)/1 var(--f-sans);letter-spacing:var(--ls-caption);text-transform:uppercase;pointer-events:none}
+.page-bld .render .render-tag{top:auto;bottom:44px}
+.page-home .choose .render-tag{left:auto;right:16px;top:16px}
+/* А6: подпись под планами в карточках форматов */
+.page-home .fmt-plans .fmt-note{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--text-2);text-align:center}
+/* А10: смещённые рамки не подходят вплотную к тексту */
+@media (max-width:1100px){.page-apt .contact-card.sq--off{margin-bottom:calc(var(--frame-off) + 16px)}}
+.page-home .team .m .sq{margin-bottom:calc(var(--frame-off) + 6px)}
+/* А14: зоны касания 44 px на сенсорных экранах любой ширины */
+@media (pointer:coarse){
+  .chip,.btn.sm,.page-cat .active-chips .chip{min-height:44px}
+  .chip{min-width:44px;justify-content:center}
+  .page-cat .filters .closef,.page-bld .bpanel .closep,.page-apt .closep{width:44px;height:44px}
+  .crumbs a{display:inline-flex;align-items:center;min-height:44px}
+  .ftr .col a{min-height:44px;display:flex;align-items:center}
+  .ftr .col a.plain{display:inline-flex}
+  .page-apt #pdfLink{min-height:44px;display:inline-flex;align-items:center}
+  .link{display:inline-flex;align-items:center;min-height:44px}
+}
+
+/* ===== v4, приёмка цикла 2 ===== */
+/* Б4: от смещённой рамки фото менеджера до имени не меньше 12 px */
+.page-home .team .m .sq{margin-bottom:calc(var(--frame-off) + 14px)}
+/* Б5: зоны касания на планшете и сенсорных экранах */
+@media (pointer:coarse){
+  .hdr .lang a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .check{min-height:44px;display:flex;align-items:center;gap:10px}
+  .check input{width:22px;height:22px;flex:0 0 auto;margin:0}
+  .ftr a.plain,.ftr .col a.plain{display:inline-flex;align-items:center;min-height:44px}
+}
+@media (max-width:767px){.mbar .btn{min-width:48px}}
+/* Б6: схема окружения на телефоне крупнее (листается внутри блока), примечание под схемой */
+.map-sc{overflow:hidden}
+@media (max-width:767px){
+  .map-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .map-sc svg{width:720px !important;max-width:none !important;height:auto}
+  .page-home .map .note,.page-loc .map .note{position:static;display:block;padding:8px 12px 10px;font-size:12px;line-height:1.4}
+}
+@media (pointer:coarse){
+  .crumbs a{min-width:44px;justify-content:center}
+  .page-apt .contact-card .mgr small a,.page-contacts .c-head .big a,.page-contacts .c-head a[href^="mailto"],.page-contacts .office dd a{display:inline-flex;align-items:center;min-height:44px}
+  .faq summary{min-height:44px;display:flex;align-items:center}
+}
+
+/* ===== v4, приёмка цикла 3 ===== */
+/* В3: дата съёмки над подписью крупного фото */
+.page-about .arch .fig.wide h3 .kick{display:block;margin-bottom:10px;font-size:var(--fs-caption-photo)}
+/* В2: метка формата в описании лофта */
+.page-apt .facts .desc .fmt-tag{font-weight:var(--fw-semibold)}
+/* В11: зоны касания на планшете */
+@media (pointer:coarse){.page-floor .lvl button,table.t thead th button{min-height:44px}.page-floor .lvl button{padding:0 14px}}
+/* В12: подсказка, что схема листается (только на телефоне) */
+.map-hint{display:none}
+@media (max-width:767px){.map-hint{display:block;padding:8px 12px 0;font:var(--fw-semibold) var(--fs-caption)/1.3 var(--f-sans);letter-spacing:var(--ls-caption);text-transform:uppercase;color:var(--text-2)}}
+
+/* ===== v4, приёмка цикла 4 ===== */
+/* Г5: заголовки сортировки таблиц на сенсорных экранах не уже 44 px */
+@media (pointer:coarse){table.t thead th button{min-width:44px;padding:0 6px;justify-content:center}}

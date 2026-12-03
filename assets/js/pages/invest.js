@@ -1,6 +1,6 @@
 // Инвесторам (ТЗ гл. 13, кратко): цена входа из реестра, дистанционная покупка в 4 шага, прозрачная формула доходности.
 // Доходность не выдумываем: ставку аренды и расходы вводит посетитель сам, по умолчанию «расчёт по запросу».
-import { t, href, esc, fmt, money, dec, m2, apts, summary, $, $$, NB, WA, aptPath, no, area } from '../core.js';
+import { collVars, t, href, esc, fmt, money, dec, m2, apts, summary, $, $$, NB, WA, aptPath, no, area } from '../core.js';
 
 export const cls = 'page-text page-invest';
 
@@ -12,15 +12,15 @@ export async function render(app) {
   app.innerHTML = `
   <div class="container">
     <div class="text-head">
-      <div class="kick">${t('nav.invest')}</div>
+      <div class="kick mk">${t('nav.invest')}</div>
       <h1 class="h1">${t('inv.h1', { p: money(T0.min_price), pm: fmt(T0.min_pm) + NB + '€/' + m2() })}</h1>
       <p class="lead muted">${t('inv.lead')}</p>
     </div>
     <div class="inv-grid">
-      <section class="panel calcbox" aria-labelledby="calcH">
+      <section class="panel calcbox sq sq--off" aria-labelledby="calcH">
         <h2 class="h3" id="calcH">${t('inv.calc_h')}</h2>
         <p class="small muted">${t('inv.calc_p')}</p>
-        <label class="field"><span>${t('inv.apt')}</span><select id="iApt">${compact.map(x => `<option value="${x.n}">${no(x.n)} · ${area(x.a)} · ${money(x.p)}</option>`).join('')}</select></label>
+        <label class="field"><span>${t('inv.apt')}</span><select id="iApt">${compact.map(x => `<option value="${x.n}">${no(x.n)} · ${area(x.ai || x.a)} · ${money(x.p)}</option>`).join('')}</select></label>
         <div class="row3">
           <label class="field"><span>${t('inv.furn')}, €</span><input id="iFurn" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></label>
           <label class="field"><span>${t('inv.rent')}, €</span><input id="iRent" type="number" inputmode="numeric" min="0" step="10" placeholder="${esc(t('inv.rent_ph'))}"></label>
@@ -33,12 +33,12 @@ export async function render(app) {
       </section>
       <div>
         <section class="inv-steps" aria-labelledby="stepsH">
-          <h2 class="h3" id="stepsH">${t('inv.steps_h')}</h2>
+          <h2 class="h3" id="stepsH">${t('inv.how_h')}</h2>
           <ol>${[1, 2, 3, 4].map(i => `<li><b>${t('inv.s' + i + '_h')}</b>${t('inv.s' + i)}</li>`).join('')}</ol>
         </section>
         <section class="inv-why" aria-labelledby="whyH">
           <h2 class="h3" id="whyH">${t('inv.why_h')}</h2>
-          <ul>${[1, 2, 3, 4].map(i => `<li>${t('inv.w' + i, { n: T0.total, rv: T0.feat.rv })}</li>`).join('')}</ul>
+          <ul>${[1, 2, 3, 4].map(i => `<li>${t('inv.w' + i, Object.assign({ n: T0.total, rv: T0.feat.rv }, collVars(SM.collections.compact)))}</li>`).join('')}</ul>
           <p class="small muted">${t('inv.honest')}</p>
         </section>
       </div>

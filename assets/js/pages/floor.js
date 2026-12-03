@@ -2,7 +2,7 @@
 // панель в потоке под планом) и side (Z, F: план по высоте окна, панель справа 320 px).
 // Ярлыки «номер / цена / м²», статусы цветом, информация в фиксированной панели (не за курсором),
 // клавиатура (Tab, стрелки, Enter), таблица с липким заголовком и сортировкой, ?sel=N по прямой ссылке.
-import { t, tp, href, esc, fmt, money, mortgage, area, dec, m2, meters, no, apts, floorsData, summary, svgUrl, idle, $, $$, NB, WA, stCls, stLabel, tags, floorPath, aptPath, S, roomsTxt, levelsTxt } from '../core.js';
+import { t, tp, href, esc, fmt, money, mortgage, area, aptArea, aptAreaShort, pm, dec, m2, meters, no, apts, floorsData, summary, svgUrl, idle, $, $$, NB, WA, stCls, stLabel, tags, floorPath, aptPath, S, roomsTxt, levelsTxt } from '../core.js';
 
 export const cls = 'page-floor';
 const NS = 'http://www.w3.org/2000/svg';
@@ -17,9 +17,9 @@ export async function render(app, r) {
 
   app.innerHTML = `
   <div class="container wide">
-    <nav class="crumbs" aria-label="${esc(t('c.crumbs'))}"><a href="${href('apartments')}">${t('nav.apartments')}</a><span aria-hidden="true">›</span><a id="crBld" href="${href('buildings')}">${t('c.buildings')}</a><span aria-hidden="true">›</span><b id="crumb"></b></nav>
+    <nav class="crumbs" aria-label="${esc(t('c.crumbs'))}"><a href="${href('apartments')}">${t('nav.lofts')}</a><span aria-hidden="true">›</span><a id="crBld" href="${href('buildings')}">${t('c.buildings')}</a><span aria-hidden="true">›</span><b id="crumb"></b></nav>
     <div class="floor-head">
-      <div><div class="kick">${t('floor.step3')}</div><h1 class="h1" id="title"></h1></div>
+      <div><div class="kick mk">${t('floor.kick')}</div><h1 class="h1" id="title"></h1></div>
       <div class="legend" aria-hidden="true"><span class="f"><i></i>${t('c.st_free')}</span><span class="r"><i></i>${t('c.st_res')}</span><span class="s"><i></i>${t('c.st_sold')}</span><span class="sel"><i></i>${t('c.st_sel')}</span></div>
     </div>
     <div class="selrow">
@@ -29,8 +29,8 @@ export async function render(app, r) {
     </div>
     <div class="legend m" aria-hidden="true"><span class="f"><i></i>${t('c.st_free')}</span><span class="r"><i></i>${t('c.st_res')}</span><span class="s"><i></i>${t('c.st_sold')}</span></div>
     <div class="stage" id="stage">
-      <div class="plan-wrap">
-        <div class="orient"><span class="left"><span class="compass" role="img" aria-label="${esc(t('floor.north'))}"></span><span class="lvl" id="lvl" role="group" aria-label="${esc(t('floor.level_group'))}"><button class="on" data-lvl="1" aria-pressed="true">${t('c.level')}&nbsp;1</button><button data-lvl="2" aria-pressed="false">${t('c.level')}&nbsp;2</button></span></span><span class="river">${t('floor.river_side')}</span><span id="countLbl"></span></div>
+      <div class="plan-wrap sq sq--off">
+        <div class="orient"><span class="left"><span class="compass" role="img" aria-label="${esc(t('floor.north'))}"></span><span class="lvl" id="lvl" role="group" aria-label="${esc(t('floor.level_group'))}"><button class="on" data-lvl="1" aria-pressed="true">${t('c.level_n', { l: 1 })}</button><button data-lvl="2" aria-pressed="false">${t('c.level_n', { l: 2 })}</button></span></span><span class="river">${t('floor.river_side')}</span><span id="countLbl"></span></div>
         <div class="plan" id="planBox">
           <div class="scroller" id="scroller">
             <img class="base" id="base" alt="">
@@ -84,10 +84,10 @@ export async function render(app, r) {
     $('#crumb', app).textContent = t('floor.crumb', { u, f });
     $('#crBld', app).href = href('apartments/' + u);
     document.title = title + ' · Kvadrāts';
-    $('#countLbl', app).textContent = tp('c.apts_n', st.list.length);
+    $('#countLbl', app).textContent = tp('c.lofts_n', st.list.length);
     $('#units', app).innerHTML = UNITS.map(x => { const s = SM.units[x]; return `<a href="${href(floorPath(x, Math.min(f, s.floors)))}" class="${x === u ? 'cur' : ''}" ${x === u ? 'aria-current="true"' : ''} aria-label="${esc(t('c.building') + ' ' + x + ': ' + t('c.avail_of', { a: s.avail, n: s.total }))}">${x}<small>${s.avail}&nbsp;/&nbsp;${s.total}</small></a>`; }).join('');
     let fh = '';
-    for (let i = Usum.floors; i >= 1; i--) { const s = Usum.per_floor[i]; fh += `<a href="${href(floorPath(u, i))}" class="${i === f ? 'cur' : ''}${s.avail === 0 ? ' none' : ''}" ${i === f ? 'aria-current="true"' : ''} aria-label="${esc(t('c.floor') + ' ' + i + ': ' + t('c.avail_of', { a: s.avail, n: s.total }))}">${i}<small>${s.avail}&nbsp;/&nbsp;${s.total}</small></a>`; }
+    for (let i = Usum.floors; i >= 1; i--) { const s = Usum.per_floor[i]; fh += `<a href="${href(floorPath(u, i))}" class="${i === f ? 'cur' : ''}${s.avail === 0 ? ' none' : ''}" ${i === f ? 'aria-current="true"' : ''} aria-label="${esc(t('c.floor_cap', { f: i }) + ': ' + t('c.avail_of', { a: s.avail, n: s.total }))}">${i}<small>${s.avail}&nbsp;/&nbsp;${s.total}</small></a>`; }
     $('#floors', app).innerHTML = fh;
     $('#lvl', app).style.display = F.levels['2'] ? '' : 'none';
     $$('#lvl button', app).forEach(b => { const on = b.dataset.lvl === st.lvl; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -103,7 +103,7 @@ export async function render(app, r) {
   function idleState() {
     const list = st.list, av = list.filter(x => status(x) === 'A'), pr = av.map(x => x.p).filter(Boolean);
     $('#idleKick', app).textContent = t('floor.idle_kick', { u: st.u, f: st.f });
-    $('#idleBig', app).textContent = t('floor.idle_big', { n: tp('c.apts_n', list.length), a: tp('c.avail_n', av.length) });
+    $('#idleBig', app).textContent = t('floor.idle_big', { n: tp('c.lofts_n', list.length), a: tp('c.avail_n', av.length) });
     const rooms = [...new Set(list.map(x => x.r))].sort().join(' · ');
     $('#idleStats', app).innerHTML = `<div>${t('c.area')}<b>${dec(Math.min(...list.map(x => x.a)))}–${dec(Math.max(...list.map(x => x.a)))}${NB}${m2()}</b></div><div>${t('c.price_from')}<b>${pr.length ? money(Math.min(...pr)) : '—'}</b></div><div>${t('c.rooms')}<b>${rooms}</b></div><div>${t('ft.rv')}<b>${list.filter(x => x.ft.includes('rv')).length}</b></div>`;
     $('#idleAct', app).innerHTML = av.length ? '' : `<p class="small muted" style="margin:0 0 8px">${t('floor.empty')}</p><a class="btn ghost sm" href="${href('apartments/' + st.u)}">${t('floor.see_building', { u: st.u })}</a>`;
@@ -174,8 +174,8 @@ export async function render(app, r) {
       const cx = b.x + b.w / 2, wpx = b.w * scale, hpx = b.h * scale;
       const lines = [`<tspan class="n" x="${cx}">${a.n}</tspan>`];
       if (wpx >= 50 && hpx >= 40) lines.push(`<tspan class="p" x="${cx}" dy="${fs * 1.15}">${a.p ? fmt(a.p) + NB + '€' : '—'}</tspan>`);
-      if (wpx >= 84 && hpx >= 60) lines.push(`<tspan class="a" x="${cx}" dy="${fs * 1.15}">${dec(a.a)}${NB}${m2()}</tspan>`);
-      const label = `${t('c.apartment')} ${a.n}, ${roomsTxt(a.r)}, ${area(a.a)}, ${money(a.p)}, ${stLabel(s)}`;
+      if (wpx >= 84 && hpx >= 60) lines.push(`<tspan class="a" x="${cx}" dy="${fs * 1.15}">${dec(a.ai || a.a, 1)}${NB}${m2()}</tspan>`);   // площадь внутри (v4), один знак (А7)
+      const label = `${t('c.loft')} ${a.n}, ${roomsTxt(a.r)}, ${aptArea(a)}, ${money(a.p)}, ${stLabel(s)}`;
       html += `<g><polygon points="${p.pts}" tabindex="0" role="button" aria-label="${esc(label)}" data-n="${a.n}" class="${c === 'free' ? '' : c}${st.sel === a.n ? ' sel' : ''}"/><text font-size="${fs}" class="${c}" aria-hidden="true">${lines.join('')}</text></g>`;
     }
     ov.innerHTML = html;
@@ -222,8 +222,8 @@ export async function render(app, r) {
     const mini = $('#pMini', app);
     if (a.d3) { mini.src = a.d3.card; mini.alt = t('apt.alt3d', { n: a.n }); mini.parentNode.style.display = ''; } else mini.parentNode.style.display = 'none';
     $('#pPrice', app).textContent = money(a.p);
-    $('#pPm', app).textContent = a.p ? fmt(Math.round(a.p / a.a)) + NB + '€/' + m2() + ' · ' + t('c.mortgage_from').toLowerCase() + ' ≈ ' + fmt(mortgage(a.p)) + NB + t('c.per_month') : '';
-    $('#pArea', app).textContent = area(a.a);
+    $('#pPm', app).textContent = a.p ? fmt(pm(a)) + NB + '€/' + m2() + ' · ' + t('c.mortgage_from').toLowerCase() + ' ≈ ' + fmt(mortgage(a.p)) + NB + t('c.per_month') : '';
+    $('#pArea', app).textContent = aptArea(a);
     $('#pRooms', app).textContent = a.r;
     $('#pLvl', app).textContent = a.l;
     $('#pTags', app).innerHTML = tags(a);
@@ -295,6 +295,13 @@ export async function render(app, r) {
     $$('#lvl button', app).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
     await drawLevel();
   }));
+  function demoToggle(q) {
+    const foot = $('.plan-foot', app), has = $('#demo', app);
+    if (q.get('demo') === '1' && !has) {
+      foot.insertAdjacentHTML('beforeend', `<label class="demo"><input type="checkbox" id="demo"> <span>${t('floor.demo')}</span></label>`);
+      $('#demo', app).addEventListener('change', e => { st.demo = e.target.checked; fit(); table(); idleState(); if (st.sel) showApt(A.byN[st.sel]); });
+    } else if (q.get('demo') !== '1' && has) { has.closest('label').remove(); if (st.demo) { st.demo = false; fit(); table(); idleState(); } }
+  }
   const demoEl = $('#demo', app); if (demoEl) demoEl.addEventListener('change', e => { st.demo = e.target.checked; fit(); table(); idleState(); if (st.sel) showApt(A.byN[st.sel]); });
   $('#zoomIn', app).addEventListener('click', () => { st.zoom = Math.min(3, st.zoom + 0.5); fit(); });
   $('#zoomOut', app).addEventListener('click', () => { st.zoom = Math.max(1, st.zoom - 0.5); fit(); });
@@ -304,11 +311,11 @@ export async function render(app, r) {
   // ---------- таблица ----------
   function table() {
     const k = st.sort.k, d = st.sort.d;
-    const val = x => k === 'pm' ? (x.p ? x.p / x.a : null) : k === 's' ? status(x) : x[k];
+    const val = x => k === 'pm' ? pm(x) : k === 's' ? status(x) : x[k];
     const rows = st.list.slice().sort((a, b) => { const va = val(a), vb2 = val(b); if (va == null) return 1; if (vb2 == null) return -1; return (va > vb2 ? 1 : va < vb2 ? -1 : 0) * d || a.n - b.n; });
     $('#list tbody', app).innerHTML = rows.map(a => {
       const s = status(a);
-      return `<tr data-n="${a.n}" class="${s !== 'A' ? 'res' : ''}"><td class="n"><b>${a.n}</b></td><td>${a.d3 ? `<div class="mini3d"><img src="${a.d3.card}" alt="" loading="lazy" width="72" height="54"></div>` : ''}</td><td>${a.r}</td><td class="r">${dec(a.a)}</td><td class="r">${a.p ? fmt(a.p) : '—'}</td><td class="r">${a.p ? fmt(Math.round(a.p / a.a)) : '—'}</td><td><span class="status ${stCls(s)}">${stLabel(s)}</span></td><td class="r"><a class="link" href="${link(a)}">${t('c.open')}<span class="sr"> ${no(a.n)}</span></a></td></tr>`;
+      return `<tr data-n="${a.n}" class="${s !== 'A' ? 'res' : ''}"><td class="n"><b>${a.n}</b></td><td>${a.d3 ? `<div class="mini3d"><img src="${a.d3.card}" alt="" loading="lazy" width="72" height="54"></div>` : ''}</td><td>${a.r}</td><td class="r">${aptAreaShort(a)}</td><td class="r">${a.p ? fmt(a.p) : '—'}</td><td class="r">${a.p ? fmt(pm(a)) : '—'}</td><td><span class="status ${stCls(s)}">${stLabel(s)}</span></td><td class="r"><a class="link" href="${link(a)}">${t('c.open')}<span class="sr"> ${no(a.n)}</span></a></td></tr>`;
     }).join('');
     $$('#list th[data-k]', app).forEach(th => { const on = th.dataset.k === k; th.classList.toggle('sorted', on); th.classList.toggle('desc', on && d < 0); if (on) th.setAttribute('aria-sort', d > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
     if (st.sel) $$('#list tbody tr', app).forEach(tr => tr.classList.toggle('hl', +tr.dataset.n === st.sel));
@@ -324,6 +331,7 @@ export async function render(app, r) {
     noFocus: true,
     update(r2) {
       if (r2.page !== 'floor') return false;
+      demoToggle(r2.q);
       const s = +r2.q.get('sel') || null;
       if (r2.params.u === st.u && r2.params.f === st.f && s === st.sel) return true;
       show(r2.params.u, r2.params.f, s);

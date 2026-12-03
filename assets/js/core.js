@@ -9,7 +9,7 @@ export const WA = 'https://wa.me/37120000322';
 export const EMAIL = 'hello@kvadrats.example';
 export const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const S = { lang: 'en', dict: {}, dicts: {} };
+export const S = { lang: 'en', dict: {}, dicts: {}, loft: null };   // loft: номер лофта открытой страницы (для «Оставить заявку» в нижней панели)
 
 // ---------- localStorage (может быть недоступен: приватный режим) ----------
 export const store = {
@@ -61,7 +61,15 @@ export function m2() { return S.lang === 'ru' ? 'м²' : 'm²'; }
 export function area(a) { return dec(a) + NB + m2(); }
 export function meters(v) { return dec(v) + NB + (S.lang === 'ru' ? 'м' : 'm'); }
 export function no(n) { return t('c.no') + NB + n; }
-export function pm(x) { return x.p ? Math.round(x.p / x.a) : null; }
+export function pm(x) { return x.p ? Math.round(x.p / (x.ai || x.a)) : null; }   // €/м² по площади внутри (v4)
+// площадь лофта: «103,9 м² + лоджия 8,3 м²», если разбивка по планам есть (x.as), иначе одна цифра из прайса
+export function outKind(x) { return x.ft.includes('pb') && !x.ft.includes('lg') ? 'pb' : 'lg'; }
+const area1 = v => dec(v, 1) + NB + m2();   // площади с одним знаком: «3,0 м²» (А7)
+export function aptArea(x) { return x.as ? area1(x.ai) + ' + ' + t('c.plus_' + outKind(x), { a: area1(x.al) }) : area(x.a); }
+// коротко для таблиц и ярлыков: «103,9 + 8,3»
+// порог площади в подписях коллекций (А12): из данных, по показываемой площади (внутри, если есть разбивка)
+export function collVars(s) { return { amin: dec(Math.floor(s.area_show_min * 10) / 10), amax: dec(Math.ceil(s.area_show_max * 10) / 10) }; }
+export function aptAreaShort(x) { return x.as ? dec(x.ai, 1) + NB + '+' + NB + dec(x.al, 1) : dec(x.a); }
 // ипотека: взнос 15 %, 3,9 % годовых, 30 лет, аннуитет. Одна функция на все страницы (главная, каталог, квартира).
 export function mortgage(price, dp = 15, rate = 3.9, years = 30) {
   const L = price * (1 - dp / 100), r = rate / 100 / 12, n = years * 12;
@@ -96,7 +104,8 @@ export function svgUrl(path) {
   const key = path + '|' + S.lang;
   if (!svgCache.has(key)) {
     svgCache.set(key, svgText(path).then(txt => {
-      const s = S.lang === 'en' ? txt : txt.replace(/>LIFT</g, '>' + LIFT[S.lang] + '<');
+      // RU/LV: подпись лифта на языке и десятичная запятая в подписях площадей (В10)
+      const s = S.lang === 'en' ? txt : txt.replace(/>LIFT</g, '>' + LIFT[S.lang] + '<').replace(/>(\d+)\.(\d+)</g, '>$1,$2<');
       return URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
     }).catch(e => { svgCache.delete(key); throw e; }));
   }
@@ -107,6 +116,8 @@ function svgText(path) {
   if (!txtCache.has(path)) txtCache.set(path, fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); }).catch(e => { txtCache.delete(path); throw e; }));
   return txtCache.get(path);
 }
+// картинка плана лофта: сразу файл, на RU/LV затем версия с запятыми (через svgUrl)
+export function planSrc(imgEl, path) { if (!imgEl || !path) return; imgEl.src = path; if (S.lang !== 'en') svgUrl(path).then(u => { if (imgEl.dataset.path === path) imgEl.src = u; }).catch(() => {}); imgEl.dataset.path = path; }
 // предзагрузка в простое
 export function idle(fn) { (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn); }
 
@@ -180,6 +191,34 @@ export function modal(html, onMount) {
   modalClose = close;
   if (onMount) onMount(box, close);
   return close;
+}
+
+// «Оставить заявку» (бриф v4 §4): имя, телефон, язык общения; номер лофта подставляется сам. Без CRM: заявка
+// пишется в localStorage (kv.leads) и в консоль, на экране подтверждение.
+export function leadModal(n) {
+  const opt = l => `<option value="${l}"${S.lang === l ? ' selected' : ''}>${{ en: 'English', lv: 'Latviešu', ru: 'Русский' }[l]}</option>`;
+  modal(`<div class="kick mk">${n ? esc(no(n)) : esc(t('lead.kick'))}</div>
+    <h2 class="h3" style="margin:8px 0 12px">${t('lead.h')}</h2>
+    <p class="muted small">${t('lead.p')}</p>
+    <form class="form-m" id="leadForm">
+      ${n ? `<div class="lead-no"><span>${t('lead.loft_l')}</span><b>${no(n)}</b></div>` : ''}
+      <label class="field"><span>${t('form.name')} *</span><input name="name" required autocomplete="name" placeholder="${esc(t('form.name_ph'))}"></label>
+      <label class="field"><span>${t('form.phone')} *</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+371"></label>
+      <label class="field"><span>${t('lead.lang')}</span><select name="language">${LANGS.map(opt).join('')}</select></label>
+      <label class="check"><input type="checkbox" name="consent" required> <span>${t('form.consent')}</span></label>
+      <div class="btns"><button class="btn primary" type="submit">${t('lead.send')}</button><button class="btn ghost" type="button" data-close>${t('c.cancel')}</button></div>
+      <div class="ok" role="status">${n ? t('lead.ok_n', { no: no(n) }) : t('lead.ok')}</div>
+    </form>`, box => {
+    const f = $('#leadForm', box);
+    bindForm(f, { form: 'lead', loft: n });
+    f.addEventListener('submit', () => setTimeout(() => {
+      if (!f.classList.contains('sent')) return;
+      const d = { loft: n, name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim(), language: f.elements.language.value, lang: S.lang, at: new Date().toISOString() };
+      const l = store.get('leads', []); l.push(d); store.set('leads', l.slice(-50));
+      $$('input, select, button[type=submit]', f).forEach(x => { x.disabled = true; });
+    }, 0));
+    $('input[name=name]', f).focus();
+  });
 }
 
 // форма без отправки: проверка полей, подтверждение, запись в консоль

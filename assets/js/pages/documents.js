@@ -13,7 +13,7 @@ export async function render(app) {
       <h1 class="h1">${t('docs.h1')}</h1>
       <p class="lead muted">${t('docs.lead')}</p>
     </div>
-    <ul class="docs">${items.map(k => `<li><div><b>${t('docs.' + k)}</b><span class="small muted">${t('docs.' + k + '_n')}</span></div><span class="small muted docs-final">${t('docs.final')}</span></li>`).join('')}</ul>
+    <ul class="docs">${items.map(k => `<li><div><b>${t('docs.' + k)}</b><span class="small muted">${t('docs.' + k + '_n')}</span></div><span class="small muted docs-final">${t(k === 'd1' ? 'docs.online' : 'docs.final')}</span></li>`).join('')}</ul>
     <p class="small muted">${t('docs.seller')}</p>
     <div class="btns"><a class="btn primary" href="${href('contacts?s=visit')}">${t('docs.ask')}</a><a class="btn wa" href="${WA}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="${href('contacts?s=faq')}">${t('nav.sub_faq')}</a></div>
   </div>`;
