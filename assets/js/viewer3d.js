@@ -1,9 +1,10 @@
 // Kvadrāts: просмотрщик 3D-аксонометрии квартиры для сайта. Порт design/3d/viewer.js в ES-модуль:
 // контейнер вместо страницы, three.js из assets/vendor (грузится только по кнопке «Повернуть»).
 // Формат assets/3d/<N>.json: design/3d/README.md. Входная дверь акцентом только одна (prepare_data.py).
+import { vurl } from './core.js';
 export async function mount3d(stage, jsonUrl, opts = {}) {
   const THREE_MOD = await import('../vendor/three.module.js');
-  const data0 = await fetch(jsonUrl).then(r => { if (!r.ok) throw new Error(jsonUrl); return r.json(); });
+  const data0 = await fetch(vurl(jsonUrl)).then(r => { if (!r.ok) throw new Error(jsonUrl); return r.json(); });
   return create(THREE_MOD, stage, data0, opts);
 }
 

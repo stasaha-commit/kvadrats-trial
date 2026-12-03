@@ -67,6 +67,14 @@ python -X utf8 -P "Site/Version 2/build/prepare_data.py" --no-images --no-plans 
 
 Источники: `Sources/site sources/Data/apartments.json` + `data/price-list-2026-11-05.json` (приоритет у прайса), `Sources/Plans/floors/floor_plans_index.json`, `Sources/Plans/building/building_views.json`, `Sources/site sources/Data/map_points.json`, `Sources/Plans/2d|floors/`, `design/3d/out/`, `design/mockups/img/`, `design/fonts/`. Нужен Pillow. Результат лежит в `site/` и коммитится как есть. Скрипт оставляет у квартиры одну входную дверь (первую) в 3D-JSON: у № 21, 43, 89, 241 их было две; статичные webp не перерисовываются.
 
+## Версия сборки против кэша браузера (перед каждой выкладкой)
+
+```
+python -X utf8 -P "Site/Version 2/build/stamp.py"            # штамп ГГГГММДД-ЧЧММ
+python -X utf8 -P "Site/Version 2/build/stamp.py" 20261203b  # свой штамп
+```
+GitHub Pages отдаёт файлы с `Cache-Control: max-age=600`, а адреса скриптов и данных между выкладками не меняются, поэтому браузер показывал старую версию после обновления 03.12.2026. Скрипт ставит один штамп `?v=<stamp>` на все адреса в `index.html` (css, скрипты, preload), пересобирает import map (все модули `assets/js/**` и `assets/vendor/*` → адрес с `?v=`, так статические `import` внутри модулей тоже берут свежие файлы) и пишет `window.KV_VER`, который `core.js` (`vurl()`) добавляет к `fetch()` JSON и SVG. Сам `index.html` браузер может держать до 10 минут после выкладки, дальше всё обновляется само.
+
 ## Где что менять
 
 - Тексты: `data/i18n/*.json` (ключи одинаковые во всех трёх; множественное число объектами `one/few/many/other/zero`).

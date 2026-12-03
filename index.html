@@ -9,18 +9,20 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script>
+window.KV_VER='20261203b';   // версия сборки, ставит build/stamp.py; добавляется к адресам данных и скриптов против кэша
 // язык из адреса или памяти: словарь грузится параллельно со скриптами
 (function(){var m=location.hash.match(/^#\/(en|lv|ru)\b/),l=m?m[1]:null;if(!l){try{l=JSON.parse(localStorage.getItem('kv.lang'))}catch(e){}}if(['en','lv','ru'].indexOf(l)<0)l='en';
-document.documentElement.lang=l;var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='data/i18n/'+l+'.json';document.head.appendChild(k);
+document.documentElement.lang=l;var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='data/i18n/'+l+'.json?v='+window.KV_VER;document.head.appendChild(k);
 if(innerWidth>767&&(!location.hash||/^#\/(en|lv|ru)\/?$/.test(location.hash))){var v=document.createElement('link');v.rel='preload';v.as='image';v.href='assets/img/final_summer-1920.webp';document.head.appendChild(v)}})();
 </script>
 <link rel="preload" href="assets/fonts/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Playfair-Light-opsz.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/images.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css">
-<link rel="modulepreload" href="assets/js/core.js">
-<link rel="modulepreload" href="assets/js/shell.js">
-<link rel="modulepreload" href="assets/js/pages/home.js">
+<link rel="preload" href="data/images.json?v=20261203b" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=20261203b">
+<script type="importmap">{"imports":{"./assets/js/app.js":"./assets/js/app.js?v=20261203b","./assets/js/core.js":"./assets/js/core.js?v=20261203b","./assets/js/pages/about.js":"./assets/js/pages/about.js?v=20261203b","./assets/js/pages/apartment.js":"./assets/js/pages/apartment.js?v=20261203b","./assets/js/pages/buildings.js":"./assets/js/pages/buildings.js?v=20261203b","./assets/js/pages/catalog.js":"./assets/js/pages/catalog.js?v=20261203b","./assets/js/pages/contacts.js":"./assets/js/pages/contacts.js?v=20261203b","./assets/js/pages/documents.js":"./assets/js/pages/documents.js?v=20261203b","./assets/js/pages/floor.js":"./assets/js/pages/floor.js?v=20261203b","./assets/js/pages/home.js":"./assets/js/pages/home.js?v=20261203b","./assets/js/pages/invest.js":"./assets/js/pages/invest.js?v=20261203b","./assets/js/pages/location.js":"./assets/js/pages/location.js?v=20261203b","./assets/js/pages/mapsvg.js":"./assets/js/pages/mapsvg.js?v=20261203b","./assets/js/pages/notfound.js":"./assets/js/pages/notfound.js?v=20261203b","./assets/js/pages/team.js":"./assets/js/pages/team.js?v=20261203b","./assets/js/shell.js":"./assets/js/shell.js?v=20261203b","./assets/js/viewer3d.js":"./assets/js/viewer3d.js?v=20261203b","./assets/vendor/three.module.js":"./assets/vendor/three.module.js?v=20261203b"}}</script>
+<link rel="modulepreload" href="assets/js/core.js?v=20261203b">
+<link rel="modulepreload" href="assets/js/shell.js?v=20261203b">
+<link rel="modulepreload" href="assets/js/pages/home.js?v=20261203b">
 </head>
 <body class="page-home booting">
 <a href="#" id="skip" class="skip">Skip to content</a>
@@ -31,6 +33,6 @@ if(innerWidth>767&&(!location.hash||/^#\/(en|lv|ru)\/?$/.test(location.hash))){v
 <div class="mbar" id="mbar"></div>
 <div class="modal" id="modal"></div>
 <noscript><div style="padding:120px 24px;font:16px/1.5 Arial,sans-serif">Kvadrāts · Latgales iela 322, Rīga · +371 20 000 322 · hello@kvadrats.example. This trial website needs JavaScript.</div></noscript>
-<script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/app.js?v=20261203b"></script>
 </body>
 </html>

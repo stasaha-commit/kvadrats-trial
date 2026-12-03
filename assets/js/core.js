@@ -17,11 +17,15 @@ export const store = {
   set(k, v) { try { localStorage.setItem('kv.' + k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } },
 };
 
+// ---------- версия сборки против кэша браузера (window.KV_VER ставит build/stamp.py в index.html) ----------
+export const VER = (typeof window !== 'undefined' && window.KV_VER) || '';
+export const vurl = u => VER && !u.includes('?') ? u + '?v=' + VER : u;
+
 // ---------- загрузка JSON с кэшем ----------
 const cache = new Map();
 export function getJSON(url) {
   if (!cache.has(url)) {
-    cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); })
+    cache.set(url, fetch(vurl(url)).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); })
       .catch(e => { cache.delete(url); throw e; }));
   }
   return cache.get(url);
@@ -113,7 +117,7 @@ export function svgUrl(path) {
 }
 const txtCache = new Map();
 function svgText(path) {
-  if (!txtCache.has(path)) txtCache.set(path, fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); }).catch(e => { txtCache.delete(path); throw e; }));
+  if (!txtCache.has(path)) txtCache.set(path, fetch(vurl(path)).then(r => { if (!r.ok) throw new Error(path); return r.text(); }).catch(e => { txtCache.delete(path); throw e; }));
   return txtCache.get(path);
 }
 // картинка плана лофта: сразу файл, на RU/LV затем версия с запятыми (через svgUrl)
